@@ -1259,7 +1259,7 @@ function endReplay(){if(!replay.on)return;replay.on=false;for(const m of replay.
  for(const p of projectiles)p.m.visible=true;for(const e of fx)e.obj.visible=true;for(const e of recTr)e.played=false;view=null;replay.cur=null;$("#kc").style.display="none"}
 
 /* key bindings */
-const ACTIONS=[["forward","Move forward","KeyW"],["back","Move back","KeyS"],["left","Move left","KeyA"],["right","Move right","KeyD"],["jump","Jump","Space"],["sprint","Sprint","ShiftLeft"],["crouch","Crouch","ControlLeft"],["q","Ability Q","KeyQ"],["f","Ability F","KeyF"],["z","Ability Z","KeyZ"],["x","Ability X","KeyX"],["c","Ability C","KeyC"],["v","Ultimate V","KeyV"],["reload","Reload","KeyR"],["fire","Fire (trackpad)","KeyE"],["mount","Mount turret","KeyG"],["view","Third person","KeyT"],["board","Scoreboard","Tab"]];
+const ACTIONS=[["forward","Move forward","KeyW"],["back","Move back","KeyS"],["left","Move left","KeyA"],["right","Move right","KeyD"],["jump","Jump","Space"],["sprint","Sprint","ShiftLeft"],["crouch","Crouch","ControlLeft"],["q","Ability Q","KeyQ"],["f","Ability F","KeyF"],["z","Ability Z","KeyZ"],["x","Ability X","KeyX"],["c","Ability C","KeyC"],["v","Ultimate V","KeyV"],["reload","Reload","KeyR"],["fire","Fire (trackpad)","KeyE"],["mount","Mount turret","KeyG"],["board","Scoreboard","Tab"]];
 let custom={};try{custom=JSON.parse(localStorage.getItem("ga_keys")||"{}")||{}}catch(e){custom={}}
 const keyOf=id=>custom[id]||ACTIONS.find(a=>a[0]===id)[2];
 let revMap={},blockMap={};
@@ -1802,7 +1802,7 @@ addEventListener("keydown",e=>{
  if(replay.on&&(KC==="Space"||KC==="Enter")){endReplay();return}
  if(map.variant==="prac"&&me.alive){if(KC==="KeyU"){pracRefill();return}if(KC==="BracketRight"){pracCycle(1);return}if(KC==="BracketLeft"){pracCycle(-1);return}}
  if(!me.alive)return;
- if(KC==="AltLeft"||KC==="KeyT"){thirdView=!thirdView;return}
+ 
  if(bookOpen&&/^(Digit|Numpad)[1-6]$/.test(KC)){const n=+KC.slice(-1)-1;if(me.char==="diamond"){if(forgeItem(me,n))bookOpen=false}else if(me.char==="medic"){if(stashUse(me,n))bookOpen=false}else if(me.char==="gunner"){if(PACK[n]&&!busy(me)){setWeapon(me,PACK[n][0]);bookOpen=false}}else if(craft(me,ITEMS[n][0]))bookOpen=false;return}
  if(KC==="KeyG"){toggleMount(me);return}
  if(KC==="KeyR")reload(me);
@@ -1956,7 +1956,6 @@ requestAnimationFrame(frame);
  document.body.insertAdjacentHTML("beforeend",`<div id="touch"><div class="zone" id="zl" style="left:0;width:42%"></div><div class="zone" id="zr" style="left:42%;right:0"></div><div class="stick" id="stick"><div class="knob" id="knob"></div></div>
   <div class="tb fire" data-p="fire">FIRE</div><div class="tb jump" data-p="jump">JUMP</div><div class="tb crouch" data-p="crouch">SLIDE</div><div class="tb reload small" data-p="reload" style="width:58px;height:58px">R</div><div class="tb zoom" data-t="zoom">ZOOM</div>
   <div class="tb small" data-p="mount" style="right:max(300px,calc(env(safe-area-inset-right) + 280px));bottom:max(275px,calc(env(safe-area-inset-bottom) + 255px))">G</div>
-  <div class="tb small" data-p="view" style="left:max(14px,env(safe-area-inset-left));top:270px">3RD</div>
   <div class="tb small" data-p="board" style="left:max(14px,env(safe-area-inset-left));top:326px">TAB</div>
   <div class="tb small" id="tpause" style="right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:50px;height:50px;font-size:18px">II</div></div>`);
  const T=$("#touch");
@@ -3556,7 +3555,7 @@ const EMO=[[1,"👋","Wave",2.2,0],[2,"💃","Dance",2.6,150],[3,"🌀","Spin",1
  [9,"😎","Cool",2.4,300],[10,"🕺","Disco",2.6,500],[11,"🤖","Robot",2.4,300],[12,"🥳","Cheer",2.2,500],[13,"🔥","On Fire",2.2,500],[14,"😴","Nap",2.6,150],[15,"🫡","Salute",2.0,150],[16,"👏","Clap",2.2,300]];
 const emoSt=(()=>{let s=null;try{s=JSON.parse(localStorage.getItem("ga_emo"))}catch(x){}if(!s||!s.own)s={own:{},slots:[1,3,6,5,0,0,0,0]};for(const e of EMO)if(!e[4])s.own[e[0]]=1;if(!Array.isArray(s.slots)||s.slots.length!==8)s.slots=[1,3,6,5,0,0,0,0];s.slots=s.slots.map(i=>s.own[i]?i:0);return s})();
 const emoSave=()=>{try{localStorage.setItem("ga_emo",JSON.stringify(emoSt))}catch(x){}};
-const emoTex={};
+const emoTex={};let emTV=null;
 function emoSprite(ic){if(emoTex[ic])return emoTex[ic];const cv=document.createElement("canvas");cv.width=cv.height=128;const x=cv.getContext("2d");x.font="92px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(ic,64,70);const t=new THREE.CanvasTexture(cv);return emoTex[ic]=t}
 function setEmote(f,id){
  const e=EMO.find(x=>x[0]===id);if(!e||!f||!f.alive||!f.m)return;
@@ -3565,8 +3564,11 @@ function setEmote(f,id){
  m.emSpr.material.map=emoSprite(e[1]);m.emSpr.material.needsUpdate=true;m.emSpr.visible=true;
  if(id===7||id===12){try{const p=f.pos.clone();p.y+=1.2;burst(p,26,[0xff4d6d,0xffd54a,0x4dd2ff,0x7dff6b,0xc77dff],0.11,7,4,1.4)}catch(x){}}
  if(id===13){try{const p=f.pos.clone();p.y+=1;burst(p,18,[0xff6a00,0xffd54a,0xff3d00],0.1,5,2.5,1.1)}catch(x){}}
- if(f===me){f._emTv=thirdView;thirdView=true;sound(660,0.12,"triangle",0.06,f.pos)}}
-function endEmote(f){if(!f._em)return;f._em=null;const m=f.m;if(m){if(m.emSpr)m.emSpr.visible=false;m.body.rotation.z=0;m.body.scale.x=m.body.scale.z=1}if(f===me&&f._emTv!=null){thirdView=f._emTv;f._emTv=null}}
+ if(f===me){if(emTV===null)emTV=thirdView;thirdView=true;sound(660,0.12,"triangle",0.06,f.pos)}}
+function endEmote(f){if(!f._em)return;f._em=null;const m=f.m;if(m){if(m.emSpr)m.emSpr.visible=false;m.body.rotation.z=0;m.body.scale.x=m.body.scale.z=1}if(f===me)restoreTV()}
+function restoreTV(){if(emTV!==null){thirdView=emTV;emTV=null}}
+function clearEmotes(){for(const f of fighters)if(f._em)endEmote(f);restoreTV()}
+{const nr=newRound;newRound=function(){clearEmotes();nr()};const nm=newMatch;newMatch=function(){clearEmotes();nm()}}
 NET.emote=id=>{const f=me;if(!f||!f.alive||replay.on||state.paused||state.phase==="menu"||state.phase==="over")return;if(!emoSt.own[id])return;if(f._em)endEmote(f);setEmote(f,id);
  if(NET.on){NET.myEmote={at:performance.now(),m:[Date.now()%1e9*10+Math.floor(Math.random()*10),id]};NET.urgent=true;NET.pump(true)}};
 {const um=updateModels;updateModels=function(dt){um(dt);
@@ -3623,7 +3625,7 @@ addEventListener("keydown",e=>{
  if(emOpen){if(e.code==="Escape"){emShow(false);return}const n=+e.key;if(n>=1&&n<=8){emSel=n-1;emFire();emShow(false)}e.stopImmediatePropagation();e.preventDefault()}},true);
 addEventListener("keyup",e=>{if(e.code==="KeyB"&&emOpen){if(emSel>=0)emFire();emShow(false)}},true);
 addEventListener("blur",()=>{if(emOpen)emShow(false)});
-{const tm=toMenu;toMenu=function(){emShow(false);tm()}}
+{const tm=toMenu;toMenu=function(){emShow(false);clearEmotes();tm()}}
 // ----- shop tab -----
 window.EMTAB=function(body){
  const W=GA.W(),slotsHtml=emoSt.slots.map((id,i)=>{const e=EMO.find(x=>x[0]===id);return`<button data-clr="${i}" title="Click to remove" style="width:62px;height:62px;border-radius:50%;font-size:26px;border:2px solid ${e?"#ffd54a":"#ffffff22"};background:#14284c">${e?e[1]:'<span style="opacity:.3">'+(i+1)+'</span>'}</button>`}).join("");
