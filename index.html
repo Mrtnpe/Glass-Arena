@@ -3142,17 +3142,19 @@ const mf0=makeFighter;makeFighter=function(team,i,char){
 /* ---- ranked map bans (Diamond and above) ---- */
 {
 const bv0=buildRankVote;
-const pool5=()=>{const ms=[...state.rm],opts=[];let g=0;while(opts.length<5&&g++<200){const m=ms[Math.floor(Math.random()*ms.length)],list=[];MAPS.forEach((x,i)=>{if((x.variant||x.mode)===m)list.push(i)});if(!list.length)continue;const i=list[Math.floor(Math.random()*list.length)];if(!opts.some(o=>o.i===i))opts.push({mode:m,i})}return opts};
+/* one random mode of this hour's set; 1v1 gets 3 maps, the 10 player modes get 11 */
+const poolFor=()=>{const ms=[...state.rm],m=ms[Math.floor(Math.random()*ms.length)],list=[];MAPS.forEach((x,i)=>{if((x.variant||x.mode)===m)list.push(i)});
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+ const n=m==="duel"?3:11;return{mode:m,opts:list.slice(0,n).map(i=>({mode:m,i}))}};
 buildRankVote=function(){
  if(!state.rvote)state.mban=null;
  bv0();
- if(!canBan())return;
  const el=$("#rankvote"),rvc=$("#rvc"),msg=$("#rvmsg");if(!rvc)return;
- if(!state.mban||!state.mban.pool.length){state.mban={pool:pool5(),mine:[],theirs:[],turn:"me",done:false};state.rvote={opts:[],pick:-1}}
+ if(!state.mban||!state.mban.pool.length){const pf=poolFor();state.mban={pool:pf.opts,mode:pf.mode,mine:[],theirs:[],turn:"me",done:false};state.rvote={opts:[],pick:-1}}
  const B=state.mban;
  rvc.style.display="none";
  const h=el.querySelector("h2");if(h)h.textContent="Ranked map bans";
- const d=h&&h.nextElementSibling;if(d)d.textContent="Diamond and above: both teams take turns banning maps. You ban first, then the enemy team bans, until one map is left.";
+ const d=h&&h.nextElementSibling;if(d)d.textContent=(B.mode==="duel"?"1v1: 3 maps. You ban one, then your opponent bans one and the last map is played.":`${MODES[B.mode].name}: 11 maps. You ban one, the enemy team bans one, and so on until one map is left.`)+" The mode was picked at random from this hour's modes.";
  let box=el.querySelector("#mbans");if(!box){box=document.createElement("div");box.id="mbans";box.className="cards";rvc.insertAdjacentElement("afterend",box)}
  const left=()=>B.pool.filter((o,i)=>!B.mine.includes(i)&&!B.theirs.includes(i));
  const finish=()=>{const l=left();if(l.length===1&&!B.done){B.done=true;const o=l[0];state.rvote={opts:[o],pick:0};state.mapPick=o.i;preview()}};
@@ -3166,7 +3168,7 @@ buildRankVote=function(){
    if(left().length>1){const l=B.pool.map((x,j)=>j).filter(j=>!B.mine.includes(j)&&!B.theirs.includes(j));B.theirs.push(l[Math.floor(Math.random()*l.length)])}
    finish();buildRankVote()};
   box.appendChild(b);drawThumb(b.firstChild,m)});
- if(msg)msg.textContent=B.done?"Map decided: "+MAPS[left()[0].i].name+". Pick your character bans below, then press NEXT.":"Your turn: ban a map ("+(left().length-1)+" ban"+(left().length-1===1?"":"s")+" left in total).";
+ if(msg)msg.textContent=B.done?"Map decided: "+MAPS[left()[0].i].name+(canBan()?". Pick your character bans below, then press NEXT.":". Press NEXT."):"Your turn: ban a map ("+Math.ceil((left().length-1)/2)+" more ban"+(Math.ceil((left().length-1)/2)===1?"":"s")+" for you).";
 };
 }
 /* ---- 1v1 in ranked ---- */
@@ -3221,9 +3223,14 @@ function quests(c,t){
  const a=mk(0);if(a)out.push(a);
  out.push({txt:`Play ${RANKED[t]} Ranked Matches with ${CN(c)}`,goal:RANKED[t],val:()=>S.r||0});
  for(const i of[1,2]){const q=mk(i);if(q)out.push(q)}
+ if(t<(MQ.gf[c]||0)||t<(MQ.dn[c]||0))for(const q of out)q.val=()=>q.goal;   /* finished (or earned before quests existed): show every quest done */
  return out}
-const tierDone=(c,t)=>t<(MQ.gf[c]||0)||quests(c,t).every(q=>q.val()>=q.goal);
+MQ.dn=MQ.dn||{};
+const tierDone=(c,t)=>t<(MQ.gf[c]||0)||t<(MQ.dn[c]||0)||quests(c,t).every(q=>q.val()>=q.goal);
+/* a finished milestone stays finished: remember the highest tier completed */
+function lockTiers(c){let t=0;while(t<5&&tierDone(c,t))t++;if(t>(MQ.dn[c]||0)){MQ.dn[c]=t;svq()}return t}
 const tierOf=c=>{let t=0;while(t<5&&tierDone(c,t))t++;return t};
+window.addEventListener("pagehide",()=>{try{for(const r of ROSTER)lockTiers(r[0])}catch(e){}});
 const titleOf=c=>{const t=tierOf(c);return t?NAMES[c][t-1]:""};
 window.msOwn=(c,i)=>tierOf(c)>=i-8;
 window.msNeed=(c,i)=>"quests";
@@ -3292,7 +3299,7 @@ const rm0=recordMatch;recordMatch=function(){
  const c=me.baseChar||me.char,S=cs(c),before=tierOf(c),win=winnerTeam()===0&&!tiedTop();
  S.k+=me.kills||0;S.d+=Math.round(me.dmg||0);S.hl=(S.hl||0)+(me.healed||0);if(state.ranked){S.r++;RP.pl++}if(win)S.w++;
  let msg=weeklyUpdate({char:c,k:me.kills||0,d:Math.round(me.dmg||0),w:win,a:me.assists||0,r:!!state.ranked,mode:state.ranked?"R"+(map.variant||map.mode):(map.variant||map.mode)});
- const after=tierOf(c);
+ const after=lockTiers(c);
  if(after>before)for(let t=before;t<after;t++){msg+=`<div style="color:#ffd54a;font-weight:800">MILESTONE ${t+1} COMPLETE · ${CN(c)} · new skin and the title "${NAMES[c][t]}"</div>`}
  peak();sj("ga_rkpk",RP);
  svq();GA.sv();state.matchMsg=(state.matchMsg||"")+msg;GA.badge()};
@@ -3315,7 +3322,7 @@ window.QTAB=function(body){
   h+=`<div class="row" style="margin-bottom:10px"><select id="qch">${ROSTER.map(r=>`<option value="${r[0]}" ${r[0]===qChar?"selected":""}>${r[1]}</option>`).join("")}</select><b style="color:#ffd54a">${tierOf(qChar)}/5 milestones</b>${tierOf(qChar)?`<span>· ${NAMES[qChar][tierOf(qChar)-1]}</span>`:""}</div>
   <div style="color:var(--dim);font-size:13px;margin-bottom:8px">Each milestone has quests that need time on this character plus kills, ranked matches and its own abilities. Finish them all to unlock the milestone skin and title. Do them in order. Kills, damage and ranked matches are counted when a match ends.</div>`;
   for(let t=0;t<5;t++){const qs=quests(qChar,t),done=tierDone(qChar,t),dn=qs.filter(q=>q.val()>=q.goal).length,locked=!done&&t>tierOf(qChar);
-   h+=`<div class="dc" style="${done?"border-color:#7df0b0":locked?"opacity:.55":""}"><b style="font-size:16px;color:${(LOOK[qChar]&&LOOK[qChar][0])||"#ffd54a"}">${NAMES[qChar][t]}</b> <span style="color:var(--dim)">${CN(qChar)} · ${TIERW[t]} · ${"★".repeat(t+1)}</span><span style="float:right;color:${done?"#7df0b0":"var(--dim)"}">${done?"COMPLETE":dn+" / "+qs.length}</span>
+   if(done)lockTiers(qChar);h+=`<div class="dc" style="${done?"border-color:#7df0b0":locked?"opacity:.55":""}"><b style="font-size:16px;color:${(LOOK[qChar]&&LOOK[qChar][0])||"#ffd54a"}">${NAMES[qChar][t]}</b> <span style="color:var(--dim)">${CN(qChar)} · ${TIERW[t]} · ${"★".repeat(t+1)}</span><span style="float:right;color:${done?"#7df0b0":"var(--dim)"}">${done?"COMPLETE":dn+" / "+qs.length}</span>
    ${locked?`<div style="color:var(--dim);font-size:13px;margin-top:4px">${qs.length} quests · finish the milestone before it first</div>`:qs.map(q=>{const v=q.val(),ok=v>=q.goal;return`<div style="margin-top:8px;${ok?"color:#7df0b0":""}"><span>${ok?"✔":"○"} ${q.txt}</span>${bar(v,q.goal,q.time)}</div>`}).join("")}</div>`}}
  body.innerHTML=h;
  body.querySelectorAll("button[data-qs]").forEach(b=>b.onclick=()=>{qSub=b.dataset.qs;GA.shopRender()});
@@ -3335,6 +3342,26 @@ window.TITAB=function(body){
 /* home screen shortcut */
 const hr0=HOME.refresh;HOME.refresh=function(){hr0();const el=document.querySelector("#hdq");if(el&&!el.querySelector("#hquest"))el.insertAdjacentHTML("beforeend",'<button id="hquest" style="margin-top:8px;width:100%;padding:8px;font-weight:800;letter-spacing:2px">QUESTS &amp; WEEKLY ›</button>');
  const b=document.querySelector("#hquest");if(b)b.onclick=()=>{GA.setTab("quest");document.querySelector("#shopbtn").click();GA.shopRender()}};
+/* ---------- extra maps so every 10 player ranked mode has 11 ---------- */
+{
+ const ADJ=["Copper","Neon","Ivory","Crimson","Azure","Jade","Amber","Onyx","Silver","Coral","Violet","Cobalt","Saffron","Granite","Marble","Ember","Frost","Dune","Moss","Rust","Indigo","Topaz","Ash","Pearl","Slate","Maple","Cinder","Lagoon","Sable","Opal","Teal","Quartz","Willow","Garnet"];
+ const KINDS=[["lanes","Causeway","Long straight lanes"],["scatter","Yards","Scattered cover"],["bunkers","Outpost","Low bunkers"],["blocks","Works","Blocky cover"],["pillars","Colonnade","Tall pillars"],["rings","Circle","Ring walls"]];
+ const SETK=["ind","nat","cit","tek","ice","des","sea","arc"];
+ const PALS=[[0xbfd9f2,0xc9d2dc,0x5d7490,0xe96b6b],[0xf2d8a0,0xe0c488,0xa8743a,0xc9a05a],[0x12162e,0x4b4f6e,0x6d5bb0,0x9ad0ff],[0xcfe9ff,0xe4f1f8,0x7aa0c0,0xffffff],[0xc7e3b8,0x9a8a64,0x5a4a2a,0xd9a05e],[0x1d2b3d,0x6a7480,0x3a4a5e,0xf6c445],[0xf0b27a,0x8a7a6a,0x5a3d2e,0xe8c07a],[0xb7e3f0,0x9ac08a,0x6a8a7a,0xf2d86a]];
+ const cnt=m=>MAPS.filter(x=>(x.variant||x.mode)===m).length;
+ let ai=0,seed=900;
+ const fill=(variant,mode,extra,kinds)=>{let t=0;while(cnt(variant||mode)<11&&t++<20){const k=(kinds||KINDS)[ai%(kinds||KINDS).length],adj=ADJ[ai%ADJ.length],pal=PALS[(ai*3+1)%PALS.length];ai++;seed++;
+  const name=adj+" "+k[1],tp=extra&&extra.t||"t2";
+  if(MAPS.some(x=>x.name===name))continue;
+  MAPS.push(genMap(Object.assign({t:tp,variant,mode,name,desc:k[2]+" · extra ranked map",c:pal,kind:k[0],set:SETK[ai%SETK.length],seed,half:48},extra||{})))}};
+ try{
+  fill(undefined,"cap",{caps:CAPS});
+  fill(undefined,"tdm",{});
+  fill("hill","cap",{caps:CAPS});
+  fill("crown","crown",{t:"ffa",half:110,spawn:96,spawnKeep:10,cap:150,tries:3000,margin:5},[KINDS[1],KINDS[2],KINDS[3],KINDS[4]]);
+  fill("pay","pay",{half:80,spawn:74,cap:210,tries:5000,margin:4,keepX:Array.from({length:21},(_,i)=>[0,-62+i*6,6])},[KINDS[0],KINDS[2],KINDS[3]]);
+ }catch(e){console.warn("extra maps",e)}
+}
 /* ---------- ranked: 3 random modes every hour ---------- */
 const RO=()=>RANK_MODES.map(x=>x[0]);
 function hourModes(){const hr=Math.floor(Date.now()/36e5),ids=RO();let h=(hr*2654435761)>>>0;const out=[];
@@ -3428,6 +3455,10 @@ async function PeerLink(id){
 const NET=window.NET={on:false,host:false,kind:"",code:"",id:mkId(),name:ldS("ga_name","")||("Player"+Math.floor(100+Math.random()*900)),link:null,peers:{},hostId:"",curMid:0,mid:0,
  L:{m:"ko",mp:"",bots:true,nb:3,df:1,tm:{},M:null},q:[],qid:0,qe:1,seen:{},ack:{},byNid:{},myNt:0,ntOfLt:[0,1],inMatch:false,starting:false,applying:false,
  lastSend:0,urgent:false,dacc:new Map(),j:Date.now(),err:"",busy:false,keep:false};
+const TGOK=/^[A-Za-z★◈✦✪❂◆⚜♛✹✔❄☃✺ ]{0,22}$/;
+const myTg=()=>{try{const t=window.myTitleTag?window.myTitleTag():["",""];return(t[0]||t[1])?(t[0]+"|"+t[1]).slice(0,24):""}catch(x){return""}};
+const tgShow=tg=>{if(typeof tg!=="string"||!tg||tg.length>24)return"";const a=tg.split("|");if(a.length!==2||!TGOK.test(a[0])||!TGOK.test(a[1]))return"";return a};
+const tgName=(n,tg)=>{const a=tgShow(tg);return a?`${a[0]?a[0]+" ":""}${n}${a[1]?" · "+a[1]:""}`:n};
 const myEq=()=>{try{const e=GA.EQ();return[e["char:"+state.char]||0,e.gun||0,e.tracer||0,e.crown||0,e.burst||0]}catch(x){return[0,0,0,0,0]}};
 const mk=async kind=>{if(kind==="room")return RoomLink(NET.id);if(kind==="peer")return PeerLink(NET.id);return BCLink(NET.id)};
 NET.open=async(kind,code,asHost,tries)=>{
@@ -3455,7 +3486,7 @@ NET.leave=(quiet)=>{
  const ni=$("#netinfo");if(ni)ni.style.display="none";
 };
 const alivePeers=()=>Object.values(NET.peers);
-NET.players=()=>{const a=[{id:NET.id,n:NET.name,c:state.char,j:NET.j,e:myEq()}];for(const x of alivePeers())a.push({id:x.p.i,n:x.p.n,c:x.p.c,j:x.p.j,e:x.p.e});a.sort((p,q)=>p.j-q.j||(p.id<q.id?-1:1));return a};
+NET.players=()=>{const a=[{id:NET.id,n:NET.name,c:state.char,j:NET.j,e:myEq(),tg:myTg()}];for(const x of alivePeers())a.push({id:x.p.i,n:x.p.n,c:x.p.c,j:x.p.j,e:x.p.e,tg:x.p.tg});a.sort((p,q)=>p.j-q.j||(p.id<q.id?-1:1));return a};
 NET.teamOf=(id,idx)=>{const L=hostL(),t=L&&L.tm&&L.tm[id];return t==null?(idx%2):t};
 const hostL=()=>NET.host?NET.L:(NET.peers[NET.hostId]&&NET.peers[NET.hostId].p.L)||null;
 NET.onpres=p=>{
@@ -3565,7 +3596,7 @@ window.NETOVER=()=>{if(NET.host)NET.emit({k:"g",g:"over"})};
 
 /* ----- send loop ----- */
 NET.compose=()=>{
- const full={i:NET.id,n:NET.name,c:state.char,j:NET.j,v:VER,e:myEq(),L:null,s:null,q:null,a:null,G:null,b:NET.curMid};
+ const full={i:NET.id,n:NET.name,c:state.char,j:NET.j,v:VER,e:myEq(),tg:myTg(),L:null,s:null,q:null,a:null,G:null,b:NET.curMid};
  if(NET.myChat&&performance.now()-NET.myChat.at<5000)full.ch=NET.myChat.m;
  if(NET.myEmote&&performance.now()-NET.myEmote.at<3000)full.em=NET.myEmote.m;
  if(NET.host){const Lp=Object.assign({},NET.L);if(NET.inMatch){Lp.st=1;const M=NET.L.M;if(M&&alivePeers().every(x=>x.p.b===M.id||!M.ro.some(r=>r.o===x.p.i&&!r.b)))Lp.M=null}full.L=Lp}
@@ -3658,7 +3689,7 @@ const tr18=tracer;tracer=function(a,b,color,life){
 /* ---------- match setup ---------- */
 NET.makeRoster=()=>{
  const L=NET.L,md=L.m,hum=NET.players(),ro=[];let nid=0;const ids=pool();
- const H=(p,nt,s)=>({n:nid++,t:nt,s,c:p.c,nm:p.n,o:p.id,b:0,e:p.e});
+ const H=(p,nt,s)=>({n:nid++,t:nt,s,c:p.c,nm:tgName(p.n,p.tg),o:p.id,b:0,e:p.e});
  const B=(nt,s,ch)=>({n:nid++,t:nt,s,c:ch,nm:NAMEPOOL[(nt*5+s+3)%NAMEPOOL.length],o:NET.id,b:1,e:null});
  const rc=()=>ids[Math.floor(Math.random()*ids.length)];
  if(!CUOK(md)&&L.cu)L.cu=null;
