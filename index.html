@@ -1196,7 +1196,7 @@ function rankDiff(){const i=rankIdx();return i<=1?DIFFS[0]:i<=3?DIFFS[1]:i===4?D
  const p=MAPS.find(x=>x.name==="Prism Yard"&&!x.variant);MAPS.push(Object.assign({},p,{variant:"prac",mode:"tdm",name:"Practice Range",desc:"Open yard with target dummies"}))}
 
 /* match setup */
-function matchInit(){state.hillT=0;state.recorded=false;state.matchMsg="";state.hillIdx=-1;recBuf=[];recTr=[];if(replay.on)endReplay();pendingSwaps=[];
+function matchInit(){KCP=null;state.hillT=0;state.recorded=false;state.matchMsg="";state.hillIdx=-1;recBuf=[];recTr=[];if(replay.on)endReplay();pendingSwaps=[];
  me.baseChar=me.char;diff=state.ranked?rankDiff():DIFFS[diffIdx];
  const ids=pool();for(const f of fighters){f.rung=0;f.dummy=map.variant==="prac"&&f!==me;if(map.variant==="gun"||map.variant==="gunffa")f.ladder=[f.char,...shuffle(ids.filter(c=>c!==f.char))];if(map.variant==="rush")f.ult=50}}
 function pracPlace(f){if(f===me||f.team===0||!f.dummy)return;const z0=map.spawn||HALF-3,p=new V3((f.i%2?1:-1)*(4+f.i*1.5),0,z0-10-f.i*7);for(let k=0;k<8&&collides(p,1.8);k++)p.x+=3;f.pos.copy(p);f.pos.y=supportTop(p,0.5);f.yaw=Math.PI}
@@ -1236,12 +1236,15 @@ let statArm=false;
 
 /* kill cam */
 function snap(f){const o=Object.assign({},f);o.pos=f.pos.clone();o.vel=f.vel.clone();return o}
-function recFrame(dt){if(state.phase!=="live"||replay.on)return;recAcc+=dt;if(recAcc<0.05)return;recAcc-=0.05;
+let KCP=null;
+function recFrame(dt){if((state.phase!=="live"&&!KCP)||replay.on)return;recAcc+=dt;if(recAcc<0.05)return;recAcc-=0.05;
  recBuf.push({t:state.clock,f:fighters.map(snap),p:projectiles.map(p=>({type:p.type,pos:p.m.position.clone(),dir:p.v.clone()}))});if(recBuf.length>110)recBuf.shift();
- while(recTr.length&&recTr[0].t<state.clock-6)recTr.shift()}
+ while(recTr.length&&recTr[0].t<state.clock-8)recTr.shift();
+ if(KCP&&state.clock>=KCP.at){const k=KCP;KCP=null;launchKillcam(k.killer)}}
 function recTracer(a,b,color,life){if(state.phase==="live"&&!replay.on)recTr.push({t:state.clock,a:a.clone(),b:b.clone(),color,life})}
-function startKillcam(killer){if(replay.on||map.variant==="prac"||!killer||killer.isDeploy||killer===me)return;const ki=fighters.indexOf(killer);if(ki<0||recBuf.length<6)return;
- replay.frames=recBuf.slice(-100);replay.on=true;replay.t=0;replay.tr=0;replay.name=killer.name+" · "+info(killer.char)[1];replay.cur=replay.frames[0].f;replay.view=replay.cur[ki];replay.ki=ki;replay.fx=[];
+function startKillcam(killer){if(replay.on||KCP||map.variant==="prac"||!killer||killer.isDeploy||killer===me)return;if(fighters.indexOf(killer)<0||recBuf.length<6)return;KCP={killer,at:state.clock+0.5}}
+function launchKillcam(killer){if(replay.on||me.alive||state.phase==="buy"||state.phase==="over"||state.phase==="menu")return;const ki=fighters.indexOf(killer);if(ki<0||recBuf.length<6)return;
+ replay.frames=recBuf.slice(-58);replay.on=true;replay.t=0;replay.tr=0;replay.name=killer.name+" · "+info(killer.char)[1];replay.cur=replay.frames[0].f;replay.view=replay.cur[ki];replay.ki=ki;replay.fx=[];
  replay.start=replay.frames[0].t;replay.added=[];for(const g of replay.cur)if(!g.m.g.parent){scene.add(g.m.g);replay.added.push(g.m.g)}
  $("#kc").style.display="block";$("#kc").innerHTML=`KILL CAM<small>${replay.name} · click or Space to skip</small>`}
 function replayTick(dt){if(!replay.on)return;if(me.alive||state.phase==="buy"||state.phase==="over"){endReplay();return}
@@ -1675,7 +1678,7 @@ function newMatch(){
 function newRound(){
  state.round++;for(const f of fighters){spawn(f);if(state.round>1)f.ult=Math.min(100,f.ult+10)}
  for(const p of[...projectiles,...orbs,...deploys,...zones,...ropes])scene.remove(p.m);projectiles=[];orbs=[];deploys=[];zones=[];ropes=[];clearPortals();for(const e of fx)scene.remove(e.obj);fx=[];
- state.phase="buy";state.t=3;state.time=mode().time;view=me;if(replay.on)endReplay();pracLayout();
+ KCP=null; state.phase="buy";state.t=3;state.time=mode().time;view=me;if(replay.on)endReplay();pracLayout();
 }
 function endRound(w){
  if(w>=0)state.score[w]++;state.phase="end";state.t=3.5;
@@ -2204,7 +2207,7 @@ $("body").insertAdjacentHTML("beforeend",'<div id="shop" class="hidden"><div cla
 $(".row#tabs, #tabs",document)&&0;
 const hb=$("#gear").parentNode;hb.insertAdjacentHTML("afterbegin",'<button id="shopbtn">Shop &amp; Daily · <b id="coinsb">0</b> coins</button><button id="tutbtn">Tutorial</button>');
 let tab="shop",chSel="glass";
-const TABS=[["xmas","❄ Winter Fest"],["shop","Shop"],["daily","Daily"],["char","Locker: Characters"],["gun","Locker: Guns"],["tracer","Locker: Bullets"],["crown","Locker: Crowns"],["burst","Locker: Hit sparks"]];
+const TABS=[["xmas","❄ Winter Fest"],["shop","Shop"],["emote","Emotes"],["daily","Daily"],["char","Locker: Characters"],["gun","Locker: Guns"],["tracer","Locker: Bullets"],["crown","Locker: Crowns"],["burst","Locker: Hit sparks"]];
 const hex=n=>"#"+n.toString(16).padStart(6,"0");
 const keyOf=(cat,i)=>cat==="char"?"char:"+chSel:cat;
 const ownK=(cat,i)=>(cat==="char"?"char:"+chSel:cat)+":"+i;
@@ -2214,6 +2217,7 @@ function shopRender(){
  $("#stabs").innerHTML="";for(const[id,n]of TABS){const b=document.createElement("button");b.textContent=n;b.className=id===tab?"sel":"";b.onclick=()=>{tab=id;shopRender()};$("#stabs").appendChild(b)}
  const body=$("#sbody");
  if(tab==="xmas"&&window.XMTAB){window.XMTAB(body);return}
+ if(tab==="emote"&&window.EMTAB){window.EMTAB(body);return}
  if(tab==="shop"){window.shopRotRender(body);return}if(tab==="daily"){body.innerHTML=`<h2>Daily challenges · resets at midnight</h2>`+DAILY.list.map(c=>`<div class="dc"><b>${c.txt}</b> <span style="float:right;color:#ffd54a">${c.done?"DONE":"+"+c.coins+" coins · +"+c.xp+" XP"}</span><div class="xpb"><i style="width:${c.prog/c.goal*100}%"></i></div><small style="color:var(--dim)">${c.prog} / ${c.goal}</small></div>`).join("")+`<p style="color:var(--dim);font-size:13px">Challenges count matches in every mode except the Practice Range. Coins and XP are earned from matches, challenges and level-ups. Skins are cosmetic only.</p>`;return}
  const cat=tab;window.msCur=chSel;let head="";
  if(cat==="char")head=`<div class="row" style="margin-bottom:10px"><select id="shc">${ROSTER.map(r=>`<option value="${r[0]}" ${r[0]===chSel?"selected":""}>${r[1]}</option>`).join("")}</select></div>`;
@@ -2764,7 +2768,7 @@ document.body.insertAdjacentHTML("beforeend",`<div id="home"><div id="hgar"></di
 <div id="hfest" class="hcard"><div class="hh">❄ WINTER FEST</div><div class="hb"><div style="font:900 22px system-ui;color:#bfe9ff">❄ <span id="hfl">0</span> snowflakes</div><small style="color:#9fc0e6" id="hft"></small><button id="hfb">UNLOCK LIMITED SKINS</button></div></div>
 <div id="hname"><b id="hcn"></b><span id="hcr"></span><div class="ar"><button id="hprev">‹</button><button id="hnext">›</button></div></div>
 <div id="hparty"><div class="ph">PARTY</div><div id="hslots" style="display:flex;flex-direction:column;gap:10px"></div></div>
-<div id="hright"><button id="hmode"><div class="ic" id="hmic"></div><div><small>GAME MODE</small><b id="hmn"></b></div></button><button id="hmap"><canvas id="hmpc" width="88" height="88"></canvas><div><small>MAP</small><b id="hmpn"></b></div></button><button id="hplay">PLAY</button><button id="hcust">⚙ CUSTOM MATCH</button></div>
+<div id="hright"><button id="hmode"><div class="ic" id="hmic"></div><div><small>GAME MODE</small><b id="hmn"></b></div></button><button id="hmap"><canvas id="hmpc" width="88" height="88"></canvas><div><small>MAP</small><b id="hmpn"></b></div></button><button id="hplay">PLAY</button></div>
 <div id="hsteps"><i>1 GAME MODE</i>›<i>2 MAP / VOTE</i>›<i>3 CHARACTER</i></div>
 <div id="hmodal"><div class="in" id="hmin"></div></div></div>`);
 const $h=s=>document.querySelector(s);
@@ -2864,7 +2868,7 @@ function mapPicker(){
  $h("#hmin").querySelectorAll(".mc").forEach(b=>{const cv=b.querySelector("canvas");if(cv)try{drawThumb(cv,MAPS[+b.dataset.i])}catch(e){}
   b.onclick=()=>{const i=b.dataset.r?idx[Math.floor(Math.random()*idx.length)]:+b.dataset.i;state.mapPick=i;try{buildMaps()}catch(e){}HOME.sky();closeModal()}})}
 $h("#hmap").onclick=mapPicker;
-$h("#hcust").onclick=()=>window.customUI();
+
 $h("#hmode").onclick=modePicker;
 $h("#hplay").onclick=()=>{if(window.NET&&NET.on){openPanel();return}HOME.wizard=true;HOME.hide();setStep(0)};
 function cycle(d){const ids=ROSTER.map(r=>r[0]);let i=ids.indexOf(state.char);i=(i+d+ids.length)%ids.length;state.rnd=false;state.char=ids[i];try{buildMenus()}catch(e){}setModel()}
@@ -3037,6 +3041,8 @@ buildRankVote=function(){
  if(msg)msg.textContent=B.done?"Map decided: "+MAPS[left()[0].i].name+". Pick your character bans below, then press NEXT.":"Your turn: ban a map ("+(left().length-1)+" ban"+(left().length-1===1?"":"s")+" left in total).";
 };
 }
+/* ---- 1v1 in ranked ---- */
+RANK_MODES.push(["duel","1v1 Duel"]);state.rm.add("duel");
 
 /* ===== ONLINE PLAY (kits18): lobby, links (Claude room / direct / same-computer), puppets, damage routing ===== */
 {
@@ -3249,6 +3255,7 @@ window.NETOVER=()=>{if(NET.host)NET.emit({k:"g",g:"over"})};
 NET.compose=()=>{
  const full={i:NET.id,n:NET.name,c:state.char,j:NET.j,v:VER,e:myEq(),L:null,s:null,q:null,a:null,G:null,b:NET.curMid};
  if(NET.myChat&&performance.now()-NET.myChat.at<5000)full.ch=NET.myChat.m;
+ if(NET.myEmote&&performance.now()-NET.myEmote.at<3000)full.em=NET.myEmote.m;
  if(NET.host){const Lp=Object.assign({},NET.L);if(NET.inMatch){Lp.st=1;const M=NET.L.M;if(M&&alivePeers().every(x=>x.p.b===M.id||!M.ro.some(r=>r.o===x.p.i&&!r.b)))Lp.M=null}full.L=Lp}
  if(NET.inMatch){
   // flush damage accumulators into events
@@ -3516,7 +3523,7 @@ NET.say=(id,arg)=>{if(!NET.on||!chatText(id,arg))return;const now=performance.no
 const onp0=NET.onpres;NET.onpres=p=>{
  if(p&&p.i&&p.i!==NET.id){if(typeof p.n==="string")p.n=safeName(p.n,p.i);
   const c=p.ch;if(Array.isArray(c)&&c.length>=2&&NET.cseen[p.i]!==c[0]){const first=NET.cseen[p.i]===undefined;NET.cseen[p.i]=c[0];
-   if(!first||NET.peers[p.i]||true){const id=c[1]|0,arg=id===10?String(c[2]):(c[2]|0);if(chatText(id,arg)){pushChat(p.n||"Player",id,arg);if(NET.host&&id===13&&!NET.inMatch)NET.L.tm[p.i]=arg===1?1:0}}}}
+   if(true){const id=c[1]|0,arg=id===10?String(c[2]):(c[2]|0);if(chatText(id,arg)){pushChat(p.n||"Player",id,arg);if(NET.host&&id===13&&!NET.inMatch)NET.L.tm[p.i]=arg===1?1:0}}}}
  onp0(p)};
 function feedHtml(max){const now=performance.now();return NET.log.slice(-max).map(m=>`<div><b style="color:#ffd54a">${esc(m.n)}</b> ${esc(m.t)}</div>`).join("")}
 function chatHtml(){
@@ -3542,6 +3549,98 @@ addEventListener("keydown",e=>{
  if(e.code==="KeyY"&&!e.repeat){cmShow(!cmOpen);e.stopImmediatePropagation();e.preventDefault();return}
  if(cmOpen){if(e.code==="Escape"){cmShow(false);return}const n=+e.key;if(n>=1&&n<=4){NET.say(n,0);cmShow(false)}e.stopImmediatePropagation();e.preventDefault()}},true);
 {const nm0=NET.toLobby;NET.toLobby=function(){cmShow(false);return nm0.apply(this,arguments)}}
+
+/* ---------- emotes ---------- */
+// [id, icon, name, duration, price (0 = free)]
+const EMO=[[1,"👋","Wave",2.2,0],[2,"💃","Dance",2.6,150],[3,"🌀","Spin",1.5,0],[4,"💪","Flex",2.2,150],[5,"😂","Laugh",2.2,0],[6,"🙇","Bow",1.8,0],[7,"🎉","Party",2.4,300],[8,"❤️","Love",2.4,150],
+ [9,"😎","Cool",2.4,300],[10,"🕺","Disco",2.6,500],[11,"🤖","Robot",2.4,300],[12,"🥳","Cheer",2.2,500],[13,"🔥","On Fire",2.2,500],[14,"😴","Nap",2.6,150],[15,"🫡","Salute",2.0,150],[16,"👏","Clap",2.2,300]];
+const emoSt=(()=>{let s=null;try{s=JSON.parse(localStorage.getItem("ga_emo"))}catch(x){}if(!s||!s.own)s={own:{},slots:[1,3,6,5,0,0,0,0]};for(const e of EMO)if(!e[4])s.own[e[0]]=1;if(!Array.isArray(s.slots)||s.slots.length!==8)s.slots=[1,3,6,5,0,0,0,0];s.slots=s.slots.map(i=>s.own[i]?i:0);return s})();
+const emoSave=()=>{try{localStorage.setItem("ga_emo",JSON.stringify(emoSt))}catch(x){}};
+const emoTex={};
+function emoSprite(ic){if(emoTex[ic])return emoTex[ic];const cv=document.createElement("canvas");cv.width=cv.height=128;const x=cv.getContext("2d");x.font="92px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(ic,64,70);const t=new THREE.CanvasTexture(cv);return emoTex[ic]=t}
+function setEmote(f,id){
+ const e=EMO.find(x=>x[0]===id);if(!e||!f||!f.alive||!f.m)return;
+ f._em={id,t:0,dur:e[3],ic:e[1]};
+ const m=f.m;if(!m.emSpr){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoSprite(e[1]),transparent:true,depthTest:false,depthWrite:false}));s.scale.set(0.9,0.9,1);s.renderOrder=10;m.g.add(s);m.emSpr=s}
+ m.emSpr.material.map=emoSprite(e[1]);m.emSpr.material.needsUpdate=true;m.emSpr.visible=true;
+ if(id===7||id===12){try{const p=f.pos.clone();p.y+=1.2;burst(p,26,[0xff4d6d,0xffd54a,0x4dd2ff,0x7dff6b,0xc77dff],0.11,7,4,1.4)}catch(x){}}
+ if(id===13){try{const p=f.pos.clone();p.y+=1;burst(p,18,[0xff6a00,0xffd54a,0xff3d00],0.1,5,2.5,1.1)}catch(x){}}
+ if(f===me){f._emTv=thirdView;thirdView=true;sound(660,0.12,"triangle",0.06,f.pos)}}
+function endEmote(f){if(!f._em)return;f._em=null;const m=f.m;if(m){if(m.emSpr)m.emSpr.visible=false;m.body.rotation.z=0;m.body.scale.x=m.body.scale.z=1}if(f===me&&f._emTv!=null){thirdView=f._emTv;f._emTv=null}}
+NET.emote=id=>{const f=me;if(!f||!f.alive||replay.on||state.paused||state.phase==="menu"||state.phase==="over")return;if(!emoSt.own[id])return;if(f._em)endEmote(f);setEmote(f,id);
+ if(NET.on){NET.myEmote={at:performance.now(),m:[Date.now()%1e9*10+Math.floor(Math.random()*10),id]};NET.urgent=true;NET.pump(true)}};
+{const um=updateModels;updateModels=function(dt){um(dt);
+ for(const f of fighters){const e=f._em;if(!e)continue;const m=f.m;
+  if(!f.alive||f.mechT>0){endEmote(f);continue}
+  e.t+=dt;if(e.t>=e.dur){endEmote(f);continue}
+  const t=e.t,p=t/e.dur;
+  m.body.rotation.z=0;m.body.scale.x=m.body.scale.z=1;
+  switch(e.id){
+   case 1:m.body.rotation.z=Math.sin(t*9)*0.16;m.g.position.y+=Math.abs(Math.sin(t*4.5))*0.06;break;
+   case 2:m.g.position.y+=Math.abs(Math.sin(t*8))*0.28;m.body.rotation.z=Math.sin(t*8)*0.28;m.g.rotation.y+=Math.sin(t*4)*0.6;break;
+   case 3:m.g.rotation.y+=p*Math.PI*4;m.g.position.y+=Math.sin(p*Math.PI)*0.5;break;
+   case 4:m.body.rotation.x-=0.28*Math.sin(Math.min(1,p*4)*Math.PI/2);m.body.scale.x=m.body.scale.z=1+0.12*Math.abs(Math.sin(t*7));break;
+   case 5:m.body.rotation.x-=0.18+Math.sin(t*26)*0.08;m.g.position.y+=Math.abs(Math.sin(t*13))*0.07;break;
+   case 6:m.body.rotation.x+=0.7*Math.sin(p*Math.PI);break;
+   case 7:m.g.position.y+=Math.abs(Math.sin(t*6.5))*0.8;m.g.rotation.y+=t*3;break;
+   case 8:m.body.rotation.z=Math.sin(t*3)*0.1;m.g.position.y+=Math.abs(Math.sin(t*3))*0.12;break;
+   case 9:m.body.rotation.x-=0.22*Math.sin(Math.min(1,p*3)*Math.PI/2);m.body.rotation.z=Math.sin(t*2.2)*0.07;break;
+   case 10:m.g.position.y+=Math.abs(Math.sin(t*9))*0.2;m.body.rotation.z=Math.sin(t*9)*0.4;m.g.rotation.y+=t*5;break;
+   case 11:m.g.rotation.y+=Math.floor(t*3)*Math.PI/2*Math.sign(Math.sin(t*1.2)||1);m.body.rotation.z=(Math.floor(t*6)%2?0.12:-0.12);break;
+   case 12:m.g.position.y+=Math.abs(Math.sin(t*5.5))*0.65;m.body.scale.x=m.body.scale.z=1+0.08*Math.sin(t*11);break;
+   case 13:m.body.rotation.z=Math.sin(t*30)*0.05;m.body.scale.x=m.body.scale.z=1+0.1*Math.abs(Math.sin(t*10));m.g.position.y+=Math.abs(Math.sin(t*10))*0.12;break;
+   case 14:m.body.rotation.x+=0.45+Math.sin(t*2)*0.12;m.g.position.y-=0.05;break;
+   case 15:m.body.rotation.x-=0.1;m.body.rotation.z=-0.05;m.g.position.y+=Math.min(1,t*6)*0.04;break;
+   case 16:m.body.scale.x=m.body.scale.z=1+0.1*Math.abs(Math.sin(t*14));m.body.rotation.x+=0.12*Math.abs(Math.sin(t*14));break}
+  if(m.emSpr){m.emSpr.position.set(0,(f.height||1.85)+0.95+Math.sin(t*5)*0.07,0);const s=0.9*Math.min(1,e.t*6)*(p>0.85?(1-p)/0.15:1);m.emSpr.scale.set(s,s,1)}
+  if(f===me){if(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.Space||mouseDown)endEmote(f)}
+ }}}
+// ----- emote wheel (hold B, move the mouse, release) -----
+const WCSS=document.createElement("style");WCSS.textContent=`#emw{position:fixed;left:50%;top:50%;width:360px;height:360px;margin:-180px 0 0 -180px;z-index:41;display:none;pointer-events:none;font-family:system-ui,sans-serif}
+#emw .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#0b1830f0 0 34%,#12264acc 35% 100%);border:2px solid #ffd54a66;box-shadow:0 0 40px #000a}
+#emw .sl{position:absolute;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:#1b3a6a;border:2px solid #ffffff22;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:700 11px system-ui;gap:1px}
+#emw .sl i{font-style:normal;font-size:30px;line-height:1}#emw .sl b{font-size:10px;letter-spacing:.04em}#emw .sl u{position:absolute;top:-4px;left:-4px;background:#ffd54a;color:#1a1200;border-radius:50%;width:17px;height:17px;font:900 11px/17px system-ui;text-align:center;text-decoration:none}
+#emw .sl.on{background:#ffd54a;border-color:#fff;color:#1a1200;transform:scale(1.18)}#emw .sl.empty{opacity:.35}
+#emw .mid{position:absolute;left:50%;top:50%;width:130px;margin:-34px 0 0 -65px;text-align:center;color:#fff;font:800 15px system-ui;letter-spacing:.06em}#emw .mid small{display:block;color:#9fc0e6;font:600 11px system-ui;letter-spacing:.08em;margin-top:4px}`;document.head.appendChild(WCSS);
+document.body.insertAdjacentHTML("beforeend",'<div id="emw"><div class="ring"></div><div class="mid" id="emwm"></div></div>');
+let emOpen=false,emSel=-1,emx=0,emy=0;
+const emSlotPos=i=>{const a=i/8*Math.PI*2-Math.PI/2;return[180+Math.cos(a)*128,180+Math.sin(a)*128]};
+function emDraw(){const w=$("#emw");w.querySelectorAll(".sl").forEach(x=>x.remove());
+ emoSt.slots.forEach((id,i)=>{const e=EMO.find(x=>x[0]===id),[x,y]=emSlotPos(i),d=document.createElement("div");d.className="sl"+(e?"":" empty")+(i===emSel?" on":"");d.style.left=x+"px";d.style.top=y+"px";d.innerHTML=`<u>${i+1}</u><i>${e?e[1]:"·"}</i><b>${e?e[2]:"Empty"}</b>`;w.appendChild(d)});
+ const e=EMO.find(x=>x[0]===emoSt.slots[emSel]);$("#emwm").innerHTML=emSel<0?'EMOTES<small>move the mouse, release B</small>':e?`${e[1]} ${e[2]}`:'Empty slot<small>get emotes in the Shop</small>'}
+function emShow(on){emOpen=on;emSel=-1;emx=emy=0;const w=$("#emw");w.style.display=on?"block":"none";if(on)emDraw()}
+function emPick(i){emSel=i;emDraw()}
+function emFire(){const id=emoSt.slots[emSel];if(id)NET.emote(id)}
+addEventListener("mousemove",e=>{if(!emOpen)return;e.stopImmediatePropagation();
+ if(document.pointerLockElement){emx=Math.max(-150,Math.min(150,emx+e.movementX));emy=Math.max(-150,Math.min(150,emy+e.movementY))}
+ else{emx=e.clientX-innerWidth/2;emy=e.clientY-innerHeight/2}
+ if(Math.hypot(emx,emy)>34){const a=Math.atan2(emy,emx)+Math.PI/2,i=((Math.round(a/(Math.PI/4))%8)+8)%8;if(i!==emSel)emPick(i)}},true);
+addEventListener("mousedown",e=>{if(emOpen){e.stopImmediatePropagation();e.preventDefault();if(emSel>=0){emFire();emShow(false)}}},true);
+addEventListener("keydown",e=>{
+ const t=e.target&&e.target.tagName;if(t==="INPUT"||t==="SELECT"||t==="TEXTAREA")return;
+ if(!me||state.phase==="menu"||state.phase==="over"){if(emOpen)emShow(false);return}
+ if(e.code==="KeyB"){if(!e.repeat&&!emOpen)emShow(true);e.stopImmediatePropagation();e.preventDefault();return}
+ if(emOpen){if(e.code==="Escape"){emShow(false);return}const n=+e.key;if(n>=1&&n<=8){emSel=n-1;emFire();emShow(false)}e.stopImmediatePropagation();e.preventDefault()}},true);
+addEventListener("keyup",e=>{if(e.code==="KeyB"&&emOpen){if(emSel>=0)emFire();emShow(false)}},true);
+addEventListener("blur",()=>{if(emOpen)emShow(false)});
+{const tm=toMenu;toMenu=function(){emShow(false);tm()}}
+// ----- shop tab -----
+window.EMTAB=function(body){
+ const W=GA.W(),slotsHtml=emoSt.slots.map((id,i)=>{const e=EMO.find(x=>x[0]===id);return`<button data-clr="${i}" title="Click to remove" style="width:62px;height:62px;border-radius:50%;font-size:26px;border:2px solid ${e?"#ffd54a":"#ffffff22"};background:#14284c">${e?e[1]:'<span style="opacity:.3">'+(i+1)+'</span>'}</button>`}).join("");
+ body.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Emotes</h2><b style="color:#ffd54a">${W.coins} coins</b></div><p style="color:var(--dim);font-size:13px;margin:0 0 10px">Hold <b style="color:#fff">B</b> in a match, move the mouse toward an emote and let go. Or press B and a number 1 to 8. Other players see your emote online.</p>
+ <div style="color:var(--dim);font-size:11px;letter-spacing:.1em;margin-bottom:6px">YOUR WHEEL (slots 1 to 8, clockwise from the top)</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:14px">${slotsHtml}</div>
+ <div class="g">${EMO.map(e=>{const own=!!emoSt.own[e[0]],inw=emoSt.slots.includes(e[0]),cant=!own&&W.coins<e[4];return`<div class="sk ${inw?"eq":""}" style="text-align:center"><div style="font-size:58px;line-height:1.3">${e[1]}</div><b>${e[2]}</b><span class="tier" style="color:${e[4]?e[4]>=500?"#c07bff":e[4]>=300?"#5ab0ff":"#b9c0c9":"#7fe3a0"}">${e[4]?e[4]+" coins":"free"}</span><button data-id="${e[0]}" ${cant?"disabled":""}>${inw?"Remove from wheel":own?"Add to wheel":"Buy · "+e[4]}</button></div>`}).join("")}</div>`;
+ body.querySelectorAll("[data-clr]").forEach(b=>b.onclick=()=>{emoSt.slots[+b.dataset.clr]=0;emoSave();GA.shopRender()});
+ body.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>{const id=+b.dataset.id,e=EMO.find(x=>x[0]===id);
+  if(emoSt.slots.includes(id)){emoSt.slots[emoSt.slots.indexOf(id)]=0}
+  else{if(!emoSt.own[id]){if(W.coins<e[4])return;W.coins-=e[4];emoSt.own[id]=1;GA.sv();GA.badge()}
+   let i=emoSt.slots.indexOf(0);if(i<0)i=7;emoSt.slots[i]=id}
+  emoSave();GA.shopRender()})};
+// remote emotes
+{const op=NET.onpres;NET.onpres=p=>{
+ if(p&&p.i&&p.i!==NET.id&&Array.isArray(p.em)&&p.em.length>=2){NET.eseen=NET.eseen||{};if(NET.eseen[p.i]!==p.em[0]){NET.eseen[p.i]=p.em[0];const f=fighters.find(x=>x.puppet&&x.owner===p.i&&!x.isBot);if(f&&NET.inMatch)setEmote(f,p.em[1]|0)}}
+ op(p)}}
+window.EMOTES={list:EMO,play:id=>NET.emote(id)};
 window.NETUI={render};
 }
 
