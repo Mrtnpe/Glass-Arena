@@ -1190,7 +1190,7 @@ const RANKS=[["Bronze",0],["Silver",100],["Gold",250],["Platinum",450],["Diamond
 let ranked={rp:0};try{const r=JSON.parse(localStorage.getItem("ga_rank")||"null");if(r&&typeof r.rp==="number")ranked=r}catch(e){}
 const rankIdx=(rp=ranked.rp)=>{let i=0;RANKS.forEach((r,k)=>{if(rp>=r[1])i=k});return i};
 MODES.rank={name:"Ranked",goal:3,time:150,icon:"target",color:"#8a6a1f",get desc(){return`Your rank: ${RANKS[rankIdx()][0]} (${ranked.rp} RP). Pick a queue, vote on mode and map. Win +25, loss -20. Diamond+ can ban 2 characters.`}};
-function rankDiff(){const i=rankIdx();return i<=1?DIFFS[0]:i<=3?DIFFS[1]:i===4?DIFFS[2]:i===5?{name:"Elite",react:0.2,err:0.009,turn:11,use:0.95}:i===6?{name:"Champion",react:0.17,err:0.007,turn:12,use:1}:{name:"Glass Legend",react:0.14,err:0.005,turn:14,use:1}}
+function rankDiff(){const i=rankIdx();return i<=1?{name:"Normal+",react:0.35,err:0.018,turn:8,use:0.7}:i<=3?{name:"Hard",react:0.25,err:0.012,turn:10,use:0.85}:i===4?{name:"Elite",react:0.2,err:0.009,turn:11,use:0.95}:i===5?{name:"Champion",react:0.16,err:0.007,turn:12,use:1}:i===6?{name:"Glass Legend",react:0.13,err:0.005,turn:14,use:1}:{name:"Glass Legend+",react:0.1,err:0.0035,turn:16,use:1}}
 {const clone=(variant,names)=>{for(const n of names){const m=MAPS.find(x=>x.name===n&&!x.variant);MAPS.push(Object.assign({},m,{variant,mode:m.mode||"ko"}))}},tdm=["Scrapyard","Market Square","Orbital Deck"];
  clone("gun",tdm);clone("rush",tdm);clone("hill",["Reactor Core","Harbor Grid","Frozen Citadel"]);clone("last",["Sun Temple","Slick Works","Frost Docks"]);clone("rank",["Neon Rooftops","Canyon Pass","Jade Garden"]);
  const p=MAPS.find(x=>x.name==="Prism Yard"&&!x.variant);MAPS.push(Object.assign({},p,{variant:"prac",mode:"tdm",name:"Practice Range",desc:"Open yard with target dummies"}))}
@@ -1485,7 +1485,7 @@ function buildRankVote(){if(!state.rvote)rollVote();const v=state.rvote,el=$("#r
     const n=v.opts.length,votes=new Array(n).fill(0);votes[v.pick]++;for(let i=0;i<9;i++)votes[Math.floor(Math.random()*n)]++;
     const mx=Math.max(...votes);let w=votes[v.pick]===mx?v.pick:votes.indexOf(mx);
     state.mapPick=v.opts[w].i;state.ranked=true;
-    const mine=canBan()?state.myBans.filter(c=>state.rnd||c!==state.char):[],theirs=[];
+    const mine=canBan()?state.myBans.slice():[],theirs=[];
     if(canBan()){const cand=shuffle(ROSTER.map(r=>r[0]).filter(c=>!mine.includes(c)&&(state.rnd||c!==state.char)));theirs.push(...cand.slice(0,2))}
     state.bans=new Set([...mine,...theirs]);
     state.rankMsg=`Vote: ${MODES[v.opts[w].mode].name} on ${MAPS[state.mapPick].name} (${votes[w]} votes)`+(canBan()?` · Bans: ${[...state.bans].map(c=>info(c)[1]).join(", ")}`:"");
@@ -1866,7 +1866,7 @@ function drawThumb(cv,m){const c=cv.getContext("2d"),H=m.half||HALF,k=cv.width/(
 function buildMenus(){
  const md=$("#modes");md.innerHTML="";Object.entries(MODES).forEach(([id,m])=>{const b=document.createElement("button");b.className="card"+(id===pickMode?" sel":"");b.innerHTML=`<div class="art" style="background:${m.color}">${svg(m.icon)}</div><b>${m.name}</b><small>${m.desc}</small>`;b.onclick=()=>{pickMode=id;[...md.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");state.mapPick=firstMapOf(id);buildMaps();preview();rankUi()};md.appendChild(b)});
  pick("#diffs",DIFFS.map(d=>d.name),1,i=>{diffIdx=i;diff=DIFFS[i]});
- const ch=$("#chars");ch.innerHTML="";ROSTER.forEach(r=>{const b=document.createElement("button");b.className="card"+(r[0]===state.char&&!state.rnd?" sel":"");b.innerHTML=`<div class="art" style="background:${LOOK[r[0]][0]}">${svg(LOOK[r[0]][1])}</div><b>${r[1]}</b><small>${r[2]}</small>`;b.onclick=()=>{state.rnd=false;state.char=r[0];[...ch.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");showDetail()};ch.appendChild(b)});
+ const ch=$("#chars");ch.innerHTML="";ROSTER.forEach(r=>{const b=document.createElement("button");const bnd=pickMode==="rank"&&state.myBans.includes(r[0]);b.className="card"+(r[0]===state.char&&!state.rnd?" sel":"");b.innerHTML=`<div class="art" style="background:${LOOK[r[0]][0]}">${svg(LOOK[r[0]][1])}</div><b>${r[1]}</b><small>${bnd?"Banned by you":r[2]}</small>`;if(bnd){b.disabled=true;b.style.opacity=".4"}b.onclick=()=>{if(bnd)return;state.rnd=false;state.char=r[0];[...ch.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");showDetail()};ch.appendChild(b)});
  {const b=document.createElement("button");b.className="card"+(state.rnd?" sel":"");b.innerHTML=`<div class="art" style="background:#6b5bd6">${svg("dice")}</div><b>Random</b><small>Surprise me</small>`;b.onclick=()=>{state.rnd=true;[...ch.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");showDetail()};ch.appendChild(b)}
  buildMaps();
 }
@@ -1895,7 +1895,7 @@ async function grabKeys(){ // fullscreen + keyboard lock stops Ctrl+W closing th
 }
 function play(fresh){
  try{actx=actx||new AudioContext();actx.resume()}catch(e){}
- if(fresh){if(state.rnd){const ids=pool();state.char=ids[Math.floor(Math.random()*ids.length)]}newMatch();if(state.rnd)callout("You got "+info(state.char)[1],false)}
+ let swapMsg="";if(fresh){if(state.ranked&&state.bans.has(state.char)&&!state.rnd){const old=info(state.char)[1];state.rnd=true;swapMsg=old+" is banned. "}if(state.rnd){const ids=pool();state.char=ids[Math.floor(Math.random()*ids.length)]}newMatch();if(state.rnd)callout(swapMsg+"You got "+info(state.char)[1],false);if(swapMsg)state.rnd=false}
  state.paused=false;$("#menu").classList.add("hidden");$("#hud").classList.remove("hidden");document.activeElement.blur();if(!me||me.alive)lock();grabKeys();
 }
 function toMenu(){state.phase="menu";step_=0;if(window.HOME)HOME.wizard=false;$("#hud").classList.add("hidden");canvas.style.filter="none";preview();showMenu()}
@@ -2206,7 +2206,7 @@ $("body").insertAdjacentHTML("beforeend",'<div id="shop" class="hidden"><div cla
 $(".row#tabs, #tabs",document)&&0;
 const hb=$("#gear").parentNode;hb.insertAdjacentHTML("afterbegin",'<button id="shopbtn">Shop &amp; Daily · <b id="coinsb">0</b> coins</button><button id="tutbtn">Tutorial</button>');
 let tab="shop",chSel="glass";
-const TABS=[["xmas","❄ Winter Fest"],["shop","Shop"],["emote","Emotes"],["daily","Daily"],["char","Locker: Characters"],["gun","Locker: Guns"],["tracer","Locker: Bullets"],["crown","Locker: Crowns"],["burst","Locker: Hit sparks"]];
+const TABS=[["xmas","❄ Winter Fest"],["shop","Shop"],["emote","Emotes"],["quest","Quests"],["daily","Daily"],["title","Locker: Titles"],["char","Locker: Characters"],["gun","Locker: Guns"],["tracer","Locker: Bullets"],["crown","Locker: Crowns"],["burst","Locker: Hit sparks"]];
 const hex=n=>"#"+n.toString(16).padStart(6,"0");
 const keyOf=(cat,i)=>cat==="char"?"char:"+chSel:cat;
 const ownK=(cat,i)=>(cat==="char"?"char:"+chSel:cat)+":"+i;
@@ -2217,6 +2217,8 @@ function shopRender(){
  const body=$("#sbody");
  if(tab==="xmas"&&window.XMTAB){window.XMTAB(body);return}
  if(tab==="emote"&&window.EMTAB){window.EMTAB(body);return}
+ if(tab==="quest"&&window.QTAB){window.QTAB(body);return}
+ if(tab==="title"&&window.TITAB){window.TITAB(body);return}
  if(tab==="shop"){window.shopRotRender(body);return}if(tab==="daily"){body.innerHTML=`<h2>Daily challenges · resets at midnight</h2>`+DAILY.list.map(c=>`<div class="dc"><b>${c.txt}</b> <span style="float:right;color:#ffd54a">${c.done?"DONE":"+"+c.coins+" coins · +"+c.xp+" XP"}</span><div class="xpb"><i style="width:${c.prog/c.goal*100}%"></i></div><small style="color:var(--dim)">${c.prog} / ${c.goal}</small></div>`).join("")+`<p style="color:var(--dim);font-size:13px">Challenges count matches in every mode except the Practice Range. Coins and XP are earned from matches, challenges and level-ups. Skins are cosmetic only.</p>`;return}
  const cat=tab;window.msCur=chSel;let head="";
  if(cat==="char")head=`<div class="row" style="margin-bottom:10px"><select id="shc">${ROSTER.map(r=>`<option value="${r[0]}" ${r[0]===chSel?"selected":""}>${r[1]}</option>`).join("")}</select></div>`;
@@ -2657,7 +2659,7 @@ XM.tick=dt=>{
  sg.attributes.position.needsUpdate=true;
  if(XM.lights)XM.lights.material.size=0.5+Math.sin(tt*3)*0.12};
 /* ---- limited skins ---- */
-const XS=[["Candy Cane","xmas",0,0xd62828,0xffffff,10],["Evergreen","xmas",0,0x1b7a3a,0xffd54a,15],["Snowfall","xmas",0,0xeaf6ff,0x7fd0ff,20],["Gingerbread","xmas",0,0xa8642a,0xff9ec0,25],["Santa","xmas",0,0xc4161c,0xf5f5f5,35],["Holly","xmas",0,0x0f4d2a,0xe53935,45],["Starlight","xmas",0,0x1a2a6e,0xffe27a,60],["Ornament Aurora","xmas",0,0x6b4cff,0x6dffe0,80]];
+const XS=[["Candy Cane","xmas",0,0xd62828,0xffffff,10],["Evergreen","xmas",0,0x1b7a3a,0xffd54a,15],["Snowfall","xmas",0,0xeaf6ff,0x7fd0ff,20],["Gingerbread","xmas",0,0xa8642a,0xff9ec0,25],["Santa","xmas",0,0xc4161c,0xf5f5f5,35],["Holly","xmas",0,0x0f4d2a,0xe53935,45],["Starlight","xmas",0,0x1a2a6e,0xffe27a,60],["Ornament Aurora","xmas",0,0x6b4cff,0x6dffe0,80],["Snow Angel","xmas",0,0xf4fbff,0xffd98a,100],["Nutcracker","xmas",0,0x8a1020,0x2e5fd6,120],["Frostbite","xmas",0,0x7fd0ff,0x1a2a6e,140],["Wrapped Gift","xmas",0,0xffd54a,0xc62828,160],["Mistletoe","xmas",0,0x1f6b3a,0xff4a6a,190],["Northern Lights","xmas",0,0x0b1a3a,0x45ffb0,230]];
 const SKI=[];for(const x of XS){SKI.push(SK.length);SK.push(x.slice(0,5))}
 for(const x of[["Neon Pink","common",150,0xff2bd6,0xffe0f7],["Slate","common",150,0x4a5568,0xa0aec0],["Sandstone","common",150,0xd8b27a,0x7a5a2e],["Lagoon","common",150,0x0fb5c9,0xe0fbff],["Lavender","common",150,0xb79cff,0xffffff],["Lime Pop","common",150,0xb6ff3a,0x2a4a00],["Cherry","rare",400,0xc2183f,0x2a0a14],["Arctic Fox","rare",400,0xf2f7ff,0xff8a3d],["Deep Sea","rare",400,0x06406b,0x39ffd0],["Zebra","rare",400,0xffffff,0x111111],["Rose Gold","rare",400,0xe8a598,0xfff0e8],["Storm","rare",400,0x3b4a6b,0xffe45c],["Nebula","epic",800,0x2a0f6b,0xff6bd6],["Lava Lamp","epic",800,0xff3d6e,0xffb347],["Toxic Waste","epic",800,0x2d5a00,0xb6ff00],["Cyberpunk","epic",800,0xff00aa,0x00e5ff],["Royal Jade","epic",800,0x0e7a5f,0xffd54a],["Vaporwave","epic",800,0xff71ce,0x01cdfe],["Supernova","legendary",1500,0xfff4b0,0xff4d00],["Black Hole","legendary",1500,0x000000,0x8a2be2],["Diamond","legendary",1500,0xcdf6ff,0xffffff],["Plasma","legendary",1500,0x7d2bff,0x2bffd5],["Dragon Scale","legendary",1500,0x7a0c0c,0xffb300],["Galaxy","legendary",1500,0x0a0a3a,0xff9ef5]])SK.push(x);
 for(const x of[["Peach Fizz","common",150,0xffb08a,0xfff1e0],["Graphite","common",150,0x2b2f36,0xff7a1a],["Ice Blue","common",150,0x9fd8ff,0x0b3a6b],["Moss","common",150,0x5b7a3a,0xe8f0c8],["Banana","common",150,0xffe14d,0x6b4a00],["Plum","common",150,0x6b2a6b,0xffc9f0],["Tiger","rare",400,0xff8c1a,0x1a1000],["Sapphire","rare",400,0x1b3fd6,0xbfe0ff],["Pearl","rare",400,0xf6f0ff,0xc9b6ff],["Rust","rare",400,0x8a3b1a,0x3ad1b0],["Cobalt Ice","rare",400,0x2f7cff,0xe6f7ff],["Pumpkin","rare",400,0xff7a00,0x2a1a00],["Eclipse","epic",800,0x0d0d1a,0xffb300],["Hologram","epic",800,0xb6f4ff,0xff9ef5],["Inferno","epic",800,0xb01800,0xffe14d],["Venom","epic",800,0x1a0030,0x7dff2a],["Arctic Aurora","epic",800,0x0e3b5c,0x6bffb8],["Retro Arcade","epic",800,0x2a2aff,0xff2a6b],["Starforge","legendary",1500,0xffd54a,0xff3a1a],["Phantom","legendary",1500,0x9aa4b8,0x1a1f2e],["Celestial","legendary",1500,0xf3e8ff,0x5ac8ff],["Obsidian Flame","legendary",1500,0x07070d,0xff4d00],["Rainbow Pulse","legendary",1500,0xff4da6,0x4dffea],["Titan Gold","legendary",1500,0xe6b800,0x2a1f00]])SK.push(x);
@@ -2670,6 +2672,10 @@ const owned=i=>!!OWN["gun:"+i];
 function unlock(n){const i=SKI[n];if(owned(i)||XS_.fl<COST[n]||!XM.live())return false;XS_.fl-=COST[n];for(const r of ROSTER)OWN["char:"+r[0]+":"+i]=1;for(const c of CATS5)OWN[c+":"+i]=1;svx();sv();return true}
 function equipSet(n){const i=SKI[n];for(const r of ROSTER)EQ["char:"+r[0]]=i;for(const c of CATS5)EQ[c]=i;sv()}
 XM.addFlakes=(n)=>{XS_.fl+=n;XS_.tot+=n;svx()};
+/* ---- titles sold for snowflakes ---- */
+XM.TT=[["xmas","Christmas",1000,"❄"],["jolly","Jolly",500,"☃"],["fest","Festive",250,"✺"]];
+XM.titleOwn=id=>!!(XS_.tt&&XS_.tt[id]);
+XM.buyTitle=id=>{const t=XM.TT.find(x=>x[0]===id);if(!t||XM.titleOwn(id)||XS_.fl<t[2]||!XM.live())return false;XS_.fl-=t[2];XS_.tt=XS_.tt||{};XS_.tt[id]=1;svx();return true};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 XM.giftReady=()=>XS_.gd!==today();
 XM.gift=()=>{if(!XM.giftReady()||!XM.live())return 0;XS_.gd=today();const n=5;XS_.fl+=n;XS_.tot+=n;svx();return n};
@@ -2686,7 +2692,10 @@ window.XMTAB=function(body){
  body.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">❄ Winter Fest · limited skins</h2><b style="color:#bfe9ff">${XM.live()?`Ends in ${d}d ${h}h`:"Event ended"}</b></div>
  <div class="row" style="margin-bottom:10px"><b style="font-size:22px;color:#bfe9ff">❄ ${XS_.fl} snowflakes</b>${XM.giftReady()&&XM.live()?'<button id="xgift" class="main" style="padding:8px 18px;font-size:14px">Open today\'s gift (+5)</button>':'<span style="color:var(--dim)">Today\'s gift opened</span>'}</div>
  <p style="color:var(--dim);font-size:13px;margin:0 0 10px">Earn snowflakes in every match (+3, +3 for a win, +1 per 5 knockouts, +2 on a Christmas map) and with a free gift each day. Each set unlocks a character skin for every character plus a matching gun, bullet, crown and hit spark skin. They stay yours forever, but sets can only be unlocked until the event ends.</p>
+ <h3 style="margin:6px 0 8px;color:#bfe9ff;letter-spacing:2px;font-size:14px">TITLES</h3><div class="g" style="margin-bottom:14px">${XM.TT.map(t=>{const own=XM.titleOwn(t[0]);return`<div class="sk"><div style="height:64px;border-radius:8px;background:linear-gradient(135deg,#12315a,#0a1a33);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;letter-spacing:2px;color:#e8f6ff">${t[3]} ${t[1]}</div><b>${t[1]} title</b><span class="tier" style="color:#bfe9ff">limited · winter fest</span><button data-tt="${t[0]}" ${own||XS_.fl<t[2]||!XM.live()?"disabled":""}>${own?"Owned · equip in Locker: Titles":"Buy · ❄ "+t[2]}</button></div>`}).join("")}</div>
+ <h3 style="margin:6px 0 8px;color:#bfe9ff;letter-spacing:2px;font-size:14px">CHARACTER SKIN SETS</h3>
  <div class="g">${XS.map((s,n)=>{const own=owned(SKI[n]);return`<div class="sk"><canvas width="320" height="200" data-n="${n}" style="width:100%;border-radius:8px;background:#000"></canvas><b>${s[0]} set</b><span class="tier" style="color:#bfe9ff">limited · winter fest</span><div class="sw"><i style="background:${hex(s[3])}"></i><i style="background:${hex(s[4])}"></i></div><button data-n="${n}" ${!own&&(XS_.fl<COST[n]||!XM.live())?"disabled":""}>${own?(EQ.gun===SKI[n]?"Equipped":"Equip set"):"Unlock · ❄ "+COST[n]}</button></div>`}).join("")}</div>`;
+ body.querySelectorAll("button[data-tt]").forEach(b=>b.onclick=()=>{if(XM.buyTitle(b.dataset.tt)){badge();if(window.XMUI)XMUI();GA.shopRender()}});
  const g=body.querySelector("#xgift");if(g)g.onclick=()=>{XM.gift();badge();if(window.XMUI)XMUI();GA.shopRender()};
  body.querySelectorAll("canvas[data-n]").forEach(cv=>{try{itemPic("char",SKI[+cv.dataset.n],cv,"glass")}catch(e){}});
  body.querySelectorAll("button[data-n]").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(!owned(SKI[n])){if(!unlock(n))return}equipSet(n);badge();if(window.refreshPics)refreshPics();if(window.XMUI)XMUI();GA.shopRender()})};
@@ -2761,7 +2770,7 @@ body.ishome #home{display:block}
 @media(max-width:900px){#hleft{width:200px}#hname{left:50%}#hfest{display:none}#hright{width:240px}}
 </style>`);
 document.body.insertAdjacentHTML("beforeend",`<div id="home"><div id="hgar"></div>
-<div id="htop"><button class="tab sel" data-t="play">PLAY</button><button class="tab" data-t="custom">CUSTOM</button><button class="tab" data-t="shop">SHOP</button><button class="tab fest" data-t="xmas">❄ WINTER FEST</button><button class="tab" data-t="daily">CHALLENGES</button><button class="tab" data-t="locker">LOCKER</button><button class="tab" data-t="stats">CAREER</button><button class="tab" data-t="online">PLAY ONLINE</button><span class="sp"></span><button class="tab" data-t="tut">HOW TO PLAY</button><button class="tab" data-t="quit">QUIT</button><button class="tab" data-t="set">SETTINGS</button><span class="hpill">🪙 <b id="hcoins">0</b></span><span class="hpill" style="margin-left:6px">LV <b id="hlv">1</b></span></div>
+<div id="htop"><button class="tab sel" data-t="play">PLAY</button><button class="tab" data-t="custom">CUSTOM</button><button class="tab" data-t="shop">SHOP</button><button class="tab fest" data-t="xmas">❄ WINTER FEST</button><button class="tab" data-t="daily">CHALLENGES</button><button class="tab" data-t="locker">LOCKER</button><button class="tab" data-t="stats">CAREER</button><button class="tab" data-t="online">PLAY ONLINE</button><span class="sp"></span><button class="tab" data-t="tut">HOW TO PLAY</button><button class="tab" data-t="acct">👤 ACCOUNT</button><button class="tab" data-t="quit">QUIT</button><button class="tab" data-t="set">SETTINGS</button><span class="hpill">🪙 <b id="hcoins">0</b></span><span class="hpill" style="margin-left:6px">LV <b id="hlv">1</b></span></div>
 <div id="hleft"><div class="hcard"><div class="hh">PLAYER LEVEL</div><div class="hb"><div class="lvl"><div class="n" id="hlvn">1</div><div style="flex:1"><small>NEXT LEVEL: +100 COINS</small><div class="xb"><i id="hxp" style="width:0"></i></div><small id="hxpt" style="margin-top:4px"></small></div></div></div></div>
 <div class="hcard"><div class="hh">DAILY CHALLENGES</div><div class="hb" id="hdq"></div></div></div>
 <div id="hfest" class="hcard"><div class="hh">❄ WINTER FEST</div><div class="hb"><div style="font:900 22px system-ui;color:#bfe9ff">❄ <span id="hfl">0</span> snowflakes</div><small style="color:#9fc0e6" id="hft"></small><button id="hfb">UNLOCK LIMITED SKINS</button></div></div>
@@ -2870,7 +2879,7 @@ $h("#hmap").onclick=mapPicker;
 
 $h("#hmode").onclick=modePicker;
 $h("#hplay").onclick=()=>{if(window.NET&&NET.on){openPanel();return}HOME.wizard=true;HOME.hide();setStep(0)};
-function cycle(d){const ids=ROSTER.map(r=>r[0]);let i=ids.indexOf(state.char);i=(i+d+ids.length)%ids.length;state.rnd=false;state.char=ids[i];try{buildMenus()}catch(e){}setModel()}
+function cycle(d){const ids=ROSTER.map(r=>r[0]);let i=ids.indexOf(state.char);i=(i+d+ids.length)%ids.length;for(let g=0;g<20&&pickMode==="rank"&&state.myBans.includes(ids[i]);g++)i=(i+d+ids.length)%ids.length;state.rnd=false;state.char=ids[i];try{buildMenus()}catch(e){}setModel()}
 $h("#hprev").onclick=()=>cycle(-1);$h("#hnext").onclick=()=>cycle(1);
 function openShop(t){GA.setTab(t);$("#shopbtn").click();GA.shopRender()}
 let moved=null;
@@ -2882,6 +2891,7 @@ $h("#htop").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset
  else if(t==="stats"){renderStats();moveBox("#stats","CAREER STATS")}
  else if(t==="set")moveBox("#settings","SETTINGS");
  else if(t==="custom")customUI();
+ else if(t==="acct")acctUI();
  else if(t==="online")openPanel();
  else if(t==="tut")$("#tutbtn").click()
  else if(t==="quit"){release(true);if(window.NET&&NET.on)try{NET.leave()}catch(e){}modal(`<button class="x" id="hmx">Back</button><h2 style="margin:0 0 8px;letter-spacing:.1em">THANKS FOR PLAYING</h2><div style="color:#9fc0e6">Full screen and keyboard lock are off. Browsers only let a page close its own tab if it opened it, so close this tab with <b style="color:#fff">Ctrl+W</b> (Cmd+W on Mac) or the tab's X.</div>`);$h("#hmx").onclick=closeModal;try{window.close()}catch(e){}}});
@@ -2931,7 +2941,7 @@ select option{background:#14284c;color:#fff}
 </style>`);
 
 /* ---- custom matches ---- */
-document.head.insertAdjacentHTML("beforeend",'<style>#hmin input[type=number]{background:#0a1530;color:#fff;border:1px solid #2a4a7a;border-radius:8px;padding:9px 10px;font:600 14px system-ui;box-sizing:border-box}#htop .tab{white-space:nowrap}#htop{gap:2px}#htop .tab{padding-left:9px;padding-right:9px;font-size:13px}</style>');
+document.head.insertAdjacentHTML("beforeend",'<style>#hmin input[type=number]{background:#0a1530;color:#fff;border:1px solid #2a4a7a;border-radius:8px;padding:9px 10px;font:600 14px system-ui;box-sizing:border-box}#htop .tab{white-space:nowrap}#htop{gap:2px}#htop .tab{padding-left:6px;padding-right:6px;font-size:12px;letter-spacing:.06em}</style>');
 const CUSTOM=window.CUSTOM={on:false,saved:null,opt:null};
 const CMODES=["ko","tdm","cap","hill","rush","last","gun","crown"];
 function custRestore(){const s=CUSTOM.saved;if(s){Object.assign(MODES[s.key],s.orig)}CUSTOM.saved=null;CUSTOM.on=false}
@@ -2990,6 +3000,125 @@ const rm20=recordMatch;recordMatch=function(){if(CUSTOM.on){state.recorded=true;
 const tm20=toMenu;toMenu=function(){custRestore();tm20()};
 $("#tomenu").onclick=()=>toMenu();
 
+
+/* ---- accounts: local profiles + encrypted transfer codes ---- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AC={K:"ga_accts",G:"ga_acct_guest",D:"ga_acct_data_"};
+const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const acReg=()=>{try{const r=JSON.parse(lsg(AC.K));if(r&&Array.isArray(r.list))return r}catch(e){}return{list:[],cur:null}};
+const acSaveReg=r=>lss(AC.K,JSON.stringify(r));
+const acSnap=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("ga_")&&!k.startsWith("ga_acct"))o[k]=localStorage.getItem(k)}}catch(e){}return o};
+const acApply=d=>{try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("ga_")&&!k.startsWith("ga_acct"))del.push(k)}del.forEach(k=>localStorage.removeItem(k));for(const k in d)if(k.startsWith("ga_")&&!k.startsWith("ga_acct"))localStorage.setItem(k,d[k])}catch(e){}};
+const acSlot=n=>n==null?AC.G:AC.D+n;
+const acSaveCur=()=>{const r=acReg();lss(acSlot(r.cur),JSON.stringify(acSnap()))};
+const acLoadSlot=n=>{try{return JSON.parse(lsg(acSlot(n)))||{}}catch(e){return{}}};
+const b64=u=>btoa(String.fromCharCode(...u)),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const enc=new TextEncoder(),dec=new TextDecoder();
+async function acKey(pw,salt,use){const m=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits","deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,use)}
+async function acHash(pw,salt){const m=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return b64(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},m,256)))}
+async function acPack(name,data,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await acKey(pw,salt,["encrypt"]);const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(JSON.stringify({n:name,d:data}))));return"GA1."+b64(salt)+"."+b64(iv)+"."+b64(ct)}
+async function acUnpack(code,pw){const p=String(code).trim().split(".");if(p[0]!=="GA1"||p.length!==4)throw new Error("That isn't a Glass Arena save code.");const key=await acKey(pw,unb64(p[1]),["decrypt"]);let out;try{out=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(p[2])},key,unb64(p[3]))}catch(e){throw new Error("Wrong password, or the code is damaged.")}return JSON.parse(dec.decode(out))}
+const acCheck=async(a,pw)=>(await acHash(pw,unb64(a.s)))===a.h;
+function acUniqName(n,list){let x=n,i=2;while(list.some(a=>a.n.toLowerCase()===x.toLowerCase()))x=n.slice(0,12)+i++;return x}
+function acNameOK(n,list){const c=window.NET&&NET.cleanName?NET.cleanName(n):{bad:n.trim().length<2,why:"Pick a name with at least 2 characters.",name:n.trim()};if(c.bad)return{err:c.why};if(!/^[\w .\-]{2,14}$/.test(c.name))return{err:"Use letters, numbers, spaces, dots, dashes or underscores (2 to 14 characters)."};if(list.some(a=>a.n.toLowerCase()===c.name.toLowerCase()))return{err:"That account name is taken on this device."};return{name:c.name}}
+async function acCreate(name,pw,keep,imp){const r=acReg(),salt=crypto.getRandomValues(new Uint8Array(16)),h=await acHash(pw,salt);acSaveCur();const snap=acSnap(),data=imp?Object.assign({},imp):keep?snap:{};if(snap.ga_tut)data.ga_tut=snap.ga_tut;data.ga_name=name;r.list.push({n:name,s:b64(salt),h});r.cur=name;acSaveReg(r);lss(acSlot(name),JSON.stringify(data));acApply(data);location.reload()}
+function acSwitch(name){const r=acReg();acSaveCur();r.cur=name;acSaveReg(r);acApply(acLoadSlot(name));location.reload()}
+window.addEventListener("pagehide",acSaveCur);document.addEventListener("visibilitychange",()=>{if(document.hidden)acSaveCur()});setInterval(acSaveCur,15000);
+{const el=document.querySelector('#htop .tab[data-t="acct"]');window.acLabel=()=>{const s=(()=>{try{return JSON.parse(lsg("ga_acct_cloud"))}catch(e){return null}})(),rr=acReg();if(el)el.textContent=(s&&FBC()?"☁ "+s.name:"👤 "+(rr.cur||"GUEST")).toUpperCase()}}
+
+/* ---- cloud accounts (Firebase Auth + Firestore through plain REST calls) ---- */
+// To turn cloud accounts on for everyone, paste your Firebase web app settings here.
+window.GA_FIREBASE=window.GA_FIREBASE||{apiKey:"",projectId:""};
+const FBC=()=>{let c=window.GA_FIREBASE;try{const o=JSON.parse(lsg("ga_acct_fbcfg"));if(o&&o.apiKey&&o.projectId)c=o}catch(e){}return c&&c.apiKey&&c.projectId?c:null};
+const clGet=()=>{try{return JSON.parse(lsg("ga_acct_cloud"))}catch(e){return null}};
+const clSet=v=>{try{if(v)localStorage.setItem("ga_acct_cloud",JSON.stringify(v));else localStorage.removeItem("ga_acct_cloud")}catch(e){}};
+const fbEmail=n=>n.toLowerCase()+"@glass-arena.game";
+const FBERR={EMAIL_EXISTS:"That username is taken. Pick another or sign in.",INVALID_LOGIN_CREDENTIALS:"Wrong username or password.",EMAIL_NOT_FOUND:"Wrong username or password.",INVALID_PASSWORD:"Wrong username or password.",TOO_MANY_ATTEMPTS_TRY_LATER:"Too many tries. Wait a few minutes and try again.",OPERATION_NOT_ALLOWED:"Email/password sign-in isn't turned on in the Firebase project.",WEAK_PASSWORD:"Password needs at least 6 characters."};
+async function fbAuth(mode,name,pw){const c=FBC();const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+(mode==="up"?"signUp":"signInWithPassword")+"?key="+encodeURIComponent(c.apiKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:fbEmail(name),password:pw,returnSecureToken:true})});const j=await r.json();if(!r.ok){const m=(j.error&&j.error.message||"").split(" ")[0];throw new Error(FBERR[m]||"Cloud error: "+(m||r.status))}
+ return{uid:j.localId,name,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000,last:0}}
+async function fbTok(){let s=clGet();if(!s)throw new Error("Not signed in.");if(s.exp-Date.now()>60000)return s;const c=FBC();const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+encodeURIComponent(c.apiKey),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(s.refresh)});const j=await r.json();if(!r.ok)throw new Error("Your cloud sign-in expired. Please sign in again.");s=Object.assign(s,{idToken:j.id_token,refresh:j.refresh_token||s.refresh,exp:Date.now()+(+j.expires_in||3600)*1000});clSet(s);return s}
+const fbUrl=s=>"https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(FBC().projectId)+"/databases/(default)/documents/saves/"+encodeURIComponent(s.uid);
+async function fbGet(){const s=await fbTok();const r=await fetch(fbUrl(s),{headers:{Authorization:"Bearer "+s.idToken}});if(r.status===404)return null;const j=await r.json();if(!r.ok)throw new Error("Couldn't read the cloud save ("+((j.error&&j.error.status)||r.status)+"). Check the Firestore rules.");const f=j.fields||{};return{data:JSON.parse((f.data&&f.data.stringValue)||"{}"),updated:+((f.updated&&f.updated.integerValue)||0)}}
+let clLast="";
+async function fbPut(keep){const s=await fbTok(),snap=JSON.stringify(acSnap()),now=Date.now();const body=JSON.stringify({fields:{data:{stringValue:snap},name:{stringValue:s.name},updated:{integerValue:String(now)}}});if(keep&&body.length>60000)keep=false;
+ const r=await fetch(fbUrl(s)+"?updateMask.fieldPaths=data&updateMask.fieldPaths=name&updateMask.fieldPaths=updated",{method:"PATCH",keepalive:!!keep,headers:{Authorization:"Bearer "+s.idToken,"Content-Type":"application/json"},body});if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw new Error("Couldn't save to the cloud ("+((j.error&&j.error.status)||r.status)+"). Check the Firestore rules.")}
+ clLast=snap;const s2=clGet();if(s2){s2.last=now;clSet(s2)}return now}
+async function clSync(keep){if(!FBC()||!clGet())return;if(JSON.stringify(acSnap())===clLast)return;try{await fbPut(keep)}catch(e){}}
+setInterval(()=>clSync(false),20000);document.addEventListener("visibilitychange",()=>{if(document.hidden)clSync(true)});addEventListener("pagehide",()=>clSync(true));
+const clSummary=d=>{let c="?";try{c=JSON.parse(d.ga_wallet).coins}catch(e){}return(c===undefined?"?":c)+" coins"};
+async function clCheckNewer(){const s=clGet();if(!FBC()||!s)return;try{const cl=await fbGet();if(!cl)return;if(cl.updated>(s.last||0)+2000&&JSON.stringify(cl.data)!==JSON.stringify(acSnap())){modal(`<button class="x" id="hmx">Later</button><h2 style="margin:0 0 8px">NEWER CLOUD SAVE</h2><div style="color:#9fc0e6;margin-bottom:14px">Your cloud account <b style="color:#ffd54a">${esc(s.name)}</b> has a save from another device or session.<br>Cloud: ${esc(clSummary(cl.data))} · This device: ${esc(clSummary(acSnap()))}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="mc" id="clload" style="padding:12px 16px;background:#ffd54a;color:#1a1200;font-weight:800">Load the cloud save</button><button class="mc" id="clkeep" style="padding:12px 16px;font-weight:800">Keep this device's progress</button></div>`);
+ $h("#hmx").onclick=closeModal;$h("#clload").onclick=()=>{acApply(cl.data);const s2=clGet();s2.last=cl.updated;clSet(s2);acSaveCur();location.reload()};$h("#clkeep").onclick=async()=>{await fbPut(false).catch(()=>{});closeModal()}}}catch(e){}}
+setTimeout(clCheckNewer,3500);
+if(window.acLabel)window.acLabel();
+function cloudHtml(H,inp,btn){
+ const c=FBC(),s=clGet();
+ if(!c)return H("CLOUD ACCOUNT · SYNC ON ANY DEVICE")+`<div style="color:#9fc0e6;font-size:13px;margin-bottom:8px">Cloud accounts aren't switched on in this copy of the game yet. The game owner can turn them on with a free Firebase project.</div><details style="font-size:13px;color:#cfe0f5"><summary style="cursor:pointer;color:#ffd54a;font-weight:700">Game owner: set up cloud accounts</summary><ol style="line-height:1.7;margin:8px 0 8px 18px;padding:0"><li>Create a free project at console.firebase.google.com (Spark plan, no card needed).</li><li>Build → Authentication → Get started → turn on <b>Email/Password</b>.</li><li>Build → Firestore Database → Create database. Then open Rules and paste the rules from the chat, and Publish.</li><li>Project settings → Your apps → Web app (&lt;/&gt;) and copy <b>apiKey</b> and <b>projectId</b>.</li><li>Paste them below to test here, or send them to Claude to build them into the game for everyone.</li></ol><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${inp("fbk","apiKey")}${inp("fbp","projectId")}</div><div style="margin-top:8px">${btn("fbsave","Save settings on this device")}</div></details>`;
+ if(s)return H("CLOUD ACCOUNT · SYNC ON ANY DEVICE")+`<div class="mc" style="cursor:default;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-color:#7fe3a0"><b>☁ ${esc(s.name)} <small style="color:#7fe3a0">(signed in · saves automatically)</small></b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${btn("clnow","Save to cloud now")}${btn("clpull","Load my cloud save")}${btn("clout","Sign out of cloud")}</div>`;
+ return H("CLOUD ACCOUNT · SYNC ON ANY DEVICE")+`<div style="color:#9fc0e6;font-size:13px;margin-bottom:8px">Sign in with a username and password on any device to get your progress. There is no email, so keep your password safe: it can't be reset.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${inp("clnm","Username (letters, numbers, _)")}${inp("clpw","Password (6+ characters)","password")}</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">${btn("clin","Sign in",true)}${btn("clup","Create cloud account")}</div>`}
+function acctUI(){
+ if(!(window.crypto&&crypto.subtle)){modal(`<button class="x" id="hmx">Close</button><h2>ACCOUNT</h2><p style="color:#9fc0e6">Accounts need a secure page (https). Open the game from your GitHub Pages link to use them.</p>`);$h("#hmx").onclick=closeModal;return}
+ acSaveCur();
+ let msg="",busy=false,view="main";
+ const draw=()=>{
+  const r=acReg(),cur=r.cur;
+  const inp=(id,ph,t)=>`<input id="${id}" type="${t||"text"}" placeholder="${ph}" autocomplete="off" style="background:#0a1530;color:#fff;border:1px solid #2a4a7a;border-radius:8px;padding:10px 12px;font:600 14px system-ui;box-sizing:border-box;width:100%">`;
+  const H=t=>`<h3 style="margin:20px 0 8px;font-size:12px;letter-spacing:.14em;color:#9fc0e6">${t}</h3>`;
+  const btn=(id,t,pri)=>`<button class="mc" id="${id}" style="padding:11px 16px;border-radius:10px;font-weight:800;${pri?"background:#ffd54a;color:#1a1200":""}">${t}</button>`;
+  const others=r.list.filter(a=>a.n!==cur);
+  modal(`<button class="x" id="hmx">Close</button><h2 style="margin:0 0 4px;letter-spacing:.1em">ACCOUNT</h2>
+  <div style="color:#9fc0e6;font-size:13px">Signed in as <b style="color:#ffd54a">${esc(cur||"Guest")}</b>. Your coins, skins, emotes, rank and settings are saved to this account on this device.</div>
+  ${msg?`<div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:${msg.startsWith("!")?"#5a1a24":"#16482e"};font-weight:700;font-size:13px">${esc(msg.replace(/^!/,""))}</div>`:""}
+  ${cloudHtml(H,inp,btn)}
+  ${H("YOUR ACCOUNTS ON THIS DEVICE")}
+  <div style="display:flex;flex-direction:column;gap:8px">${["",...r.list.map(a=>a.n)].map(n=>{const isCur=(n||null)===(cur||null);return`<div class="mc" style="cursor:default;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;${isCur?"border-color:#ffd54a":""}"><b>${esc(n||"Guest")}${isCur?' <small style="color:#ffd54a">(current)</small>':""}</b>${isCur?"":`<span style="display:flex;gap:8px;align-items:center">${n?inp("pw_"+esc(n),"password","password").replace('width:100%','width:150px'):""}<button class="mc" data-sw="${esc(n)}" style="padding:8px 14px;font-weight:800">Switch</button></span>`}</div>`}).join("")}</div>
+  ${H("CREATE AN ACCOUNT")}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${inp("anm","Account name")}${inp("apw","Password (4+ characters)","password")}</div>
+  <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:13px;color:#cfe0f5"><input type="checkbox" id="akeep" checked> Keep my current progress in the new account</label>
+  ${btn("acreate","Create account",true)}
+  ${H("MOVE PROGRESS BETWEEN ACCOUNTS OR DEVICES")}
+  <div style="color:#9fc0e6;font-size:13px;margin-bottom:8px">Make a save code with a password, then paste it into any other account or device. The code is encrypted with that password.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">${inp("xpw","Password for the code","password")}${btn("aexp","Make save code")}</div>
+  <textarea id="acode" placeholder="Save code appears here. To import, paste a code here, enter its password above, then press Import." style="width:100%;height:84px;background:#0a1530;color:#fff;border:1px solid #2a4a7a;border-radius:8px;padding:10px;font:12px monospace;box-sizing:border-box"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${btn("acopy","Copy code")}${btn("adl","Download file")}${btn("aimp","Import into current account")}${btn("aimpn","Import as new account")}</div>
+  ${others.length||cur?`${H("COPY THIS ACCOUNT'S PROGRESS TO ANOTHER ACCOUNT")}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="atg" style="background:#0a1530;color:#fff;border:1px solid #2a4a7a;border-radius:8px;padding:10px">${["",...r.list.map(a=>a.n)].filter(n=>(n||null)!==(cur||null)).map(n=>`<option value="${esc(n)}">${esc(n||"Guest")}</option>`).join("")}</select>${inp("atpw","Password of that account","password").replace('width:100%','width:210px')}${btn("acp","Copy progress there")}</div><div style="color:#9fc0e6;font-size:12px;margin-top:6px">This replaces everything in the target account.</div>`:""}
+  ${cur?`${H("SIGN OUT")}${btn("aout","Sign out (back to Guest)")}`:""}
+  <div style="margin-top:18px;color:#7f9bc2;font-size:12px">Accounts are stored in this browser. They don't sync by themselves, so use a save code to move progress to another browser or device. Clearing your browser data erases local accounts, so keep a save code as a backup.</div>`);
+  $h("#hmx").onclick=closeModal;
+  const box=$h("#hmin"),g=id=>box.querySelector("#"+id),say=(m,rd)=>{msg=m;if(rd!==false)draw()};
+  for(const e of box.querySelectorAll("input,textarea,select"))e.onkeydown=ev=>ev.stopPropagation();
+  {const E=id=>box.querySelector("#"+id);
+   const guard=async f=>{if(busy)return;busy=true;try{await f()}catch(e){busy=false;return say("!"+e.message)}busy=false};
+   if(E("fbsave"))E("fbsave").onclick=()=>{const a=E("fbk").value.trim(),p=E("fbp").value.trim();if(!a||!p)return say("!Enter both apiKey and projectId.");lss("ga_acct_fbcfg",JSON.stringify({apiKey:a,projectId:p}));say("Saved. Cloud sign-in is on for this device.");window.acLabel&&window.acLabel()};
+   const cred=()=>{const n=E("clnm").value.trim(),pw=E("clpw").value;if(!/^\w{3,14}$/.test(n))throw new Error("Username: 3 to 14 letters, numbers or underscores.");if(pw.length<6)throw new Error("Password needs at least 6 characters.");return[n,pw]};
+   if(E("clup"))E("clup").onclick=()=>guard(async()=>{const[n,pw]=cred();const v=acNameOK(n,[]);if(v.err)throw new Error(v.err);const s=await fbAuth("up",n,pw);clSet(s);await fbPut(false);window.acLabel&&window.acLabel();say("Cloud account created. Your progress is saved to it.")});
+   if(E("clin"))E("clin").onclick=()=>guard(async()=>{const[n,pw]=cred();const s=await fbAuth("in",n,pw);clSet(s);const cl=await fbGet();
+     if(!cl){await fbPut(false);window.acLabel&&window.acLabel();return say("Signed in. Nothing was saved in the cloud yet, so this device's progress is now saved there.")}
+     const mine=acSnap();if(JSON.stringify(cl.data)===JSON.stringify(mine)){const s2=clGet();s2.last=cl.updated;clSet(s2);window.acLabel&&window.acLabel();return say("Signed in. Everything is already up to date.")}
+     modal(`<button class="x" id="hmx">Cancel</button><h2 style="margin:0 0 8px">WHICH PROGRESS DO YOU WANT?</h2><div style="color:#9fc0e6;margin-bottom:14px">Cloud account <b style="color:#ffd54a">${esc(n)}</b>: ${esc(clSummary(cl.data))}<br>This device: ${esc(clSummary(mine))}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="mc" id="c1" style="padding:12px 16px;background:#ffd54a;color:#1a1200;font-weight:800">Use my cloud save</button><button class="mc" id="c2" style="padding:12px 16px;font-weight:800">Upload this device's progress</button></div>`);
+     $h("#hmx").onclick=()=>{clSet(null);window.acLabel&&window.acLabel();closeModal()};
+     $h("#c1").onclick=()=>{acApply(cl.data);const s2=clGet();s2.last=cl.updated;clSet(s2);acSaveCur();location.reload()};
+     $h("#c2").onclick=async()=>{await fbPut(false).catch(()=>{});window.acLabel&&window.acLabel();closeModal();acctUI()}});
+   if(E("clnow"))E("clnow").onclick=()=>guard(async()=>{await fbPut(false);say("Saved to the cloud.")});
+   if(E("clpull"))E("clpull").onclick=()=>guard(async()=>{const cl=await fbGet();if(!cl)throw new Error("No cloud save found yet.");acApply(cl.data);const s2=clGet();s2.last=cl.updated;clSet(s2);acSaveCur();location.reload()});
+   if(E("clout"))E("clout").onclick=async()=>{await clSync(false);clSet(null);window.acLabel&&window.acLabel();say("Signed out of the cloud. Your progress stays on this device.")}}
+  box.querySelectorAll("[data-sw]").forEach(b=>b.onclick=async()=>{if(busy)return;const n=b.dataset.sw||null;if(n){const a=r.list.find(x=>x.n===n),pw=box.querySelector("[id='pw_"+n+"']").value;busy=true;let ok=false;try{ok=await acCheck(a,pw)}catch(e){}busy=false;if(!ok)return say("!Wrong password for "+n+".")}
+   acSaveCur();const rr=acReg();rr.cur=n;acSaveReg(rr);acApply(acLoadSlot(n));location.reload()});
+  g("acreate").onclick=async()=>{if(busy)return;const v=acNameOK(g("anm").value,r.list),pw=g("apw").value;if(v.err)return say("!"+v.err);if(pw.length<4)return say("!Password needs at least 4 characters.");busy=true;await acCreate(v.name,pw,g("akeep").checked)};
+  g("aexp").onclick=async()=>{const pw=g("xpw").value;if(pw.length<4)return say("!Pick a password of at least 4 characters for the code.");acSaveCur();g("acode").value=await acPack(cur||"Guest",acSnap(),pw);msg="Save code ready. Copy it or download it, and remember the password."};
+  g("acopy").onclick=async()=>{const c=g("acode").value;if(!c)return say("!Make a save code first.");try{await navigator.clipboard.writeText(c);say("Copied.")}catch(e){g("acode").select();say("!Select the code and copy it by hand.")}};
+  g("adl").onclick=()=>{const c=g("acode").value;if(!c)return say("!Make a save code first.");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/plain"}));a.download=(cur||"Guest").replace(/[^\w\-]/g,"_")+".glassarena";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  const imp=async asNew=>{if(busy)return;const code=g("acode").value,pw=g("xpw").value;if(!code.trim())return say("!Paste a save code first.");busy=true;let p;try{p=await acUnpack(code,pw)}catch(e){busy=false;return say("!"+e.message)}busy=false;
+   if(!p||!p.d)return say("!That code has no data.");
+   if(asNew){if(pw.length<4)return say("!Password too short.");const nm=acUniqName((acNameOK(p.n||"Player",[]).name||"Player"),r.list);busy=true;await acCreate(nm,pw,false,p.d).catch(()=>{});return}
+   acApply(p.d);acSaveCur();location.reload()};
+  g("aimp").onclick=()=>imp(false);g("aimpn").onclick=()=>imp(true);
+  const cp=g("acp");if(cp)cp.onclick=async()=>{if(busy)return;const n=g("atg").value||null;if(n){const a=r.list.find(x=>x.n===n);busy=true;let ok=false;try{ok=await acCheck(a,g("atpw").value)}catch(e){}busy=false;if(!ok)return say("!Wrong password for "+n+".")}
+   acSaveCur();lss(acSlot(n),JSON.stringify(acSnap()));say("Copied your progress to "+(n||"Guest")+". Switch to it to use it.")};
+  const out=g("aout");if(out)out.onclick=()=>{acSaveCur();const rr=acReg();rr.cur=null;acSaveReg(rr);acApply(acLoadSlot(null));location.reload()};
+ };
+ draw()}
+window.acctUI=acctUI;
+
 }
 /* ---- bot names and skins ---- */
 {
@@ -3042,6 +3171,190 @@ buildRankVote=function(){
 }
 /* ---- 1v1 in ranked ---- */
 RANK_MODES.push(["duel","1v1 Duel"]);state.rm.add("duel");
+
+/* ===== QUESTS, TITLES, RANK ROTATION (kits21) ===== */
+{
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const sj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PT=window.msTime(),HRS=[1,3,6,12,24],TIERW=["Bronze","Silver","Gold","Diamond","Mythic"];
+const NAMES={glass:["Prism Cadet","Shard Adept","Mirror Warden","Crystal Marshal","Glass Eternal"],builder:["Rivet Rookie","Bolt Smith","Gear Foreman","Titan Architect","Robot Sovereign"],ninja:["Dusk Initiate","Shade Runner","Night Blade","Phantom Master","Shadow Emperor"],gunner:["Boot Camp","Sergeant Lead","Heavy Ordnance","War Machine","Last Stand"],seeker:["Spotter","Scout Eye","Longsight","Deadeye","Eagle Eternal"],arctic:["Flurry","Frostbite","Glacier Guard","Blizzard Lord","Absolute Zero"],sun:["Ember Spark","Dawn Rider","Solar Knight","Corona King","Supernova"],diamond:["Rough Cut","Facet Edge","Brilliant Blade","Imperial Cut","Flawless Crown"],sight:["Quiver Novice","Wind Scout","Sky Archer","Horn Caller","Ancient Wind"],blue:["Moonlit","Crescent Guard","Tide Watcher","Lunar Sovereign","Eclipse"],hook:["Deckhand","Buccaneer","First Mate","Sea Captain","Navarch Legend"],forest:["Sprout","Thorn Ward","Grove Keeper","Spirit Shaman","World Tree"],medic:["Intern","Field Medic","Surgeon","Chief of Medicine","Miracle"],warp:["Drifter","Rift Walker","Portal Warden","Dimension Lord","Void Weaver"],flame:["Cinder","Blaze Runner","Inferno Guard","Pyre Master","Eternal Flame"],dual:["Twin Spark","Yin Student","Yang Adept","Dragon Pair","Duality Eternal"],storm:["Breeze","Gale Caller","Thunder Warden","Tempest Lord","Monarch"]};
+const CN=c=>{const r=ROSTER.find(x=>x[0]===c);return r?r[1]:c};
+/* ---------- stats per character ---------- */
+let MQ=ld("ga_msq",null);
+const hoursTier=c=>{let t=0;for(let i=0;i<5;i++)if((PT[c]||0)>=HRS[i]*3600)t=i+1;return t};
+if(!MQ){MQ={c:{},n:{},gf:{}};for(const r of ROSTER)MQ.gf[r[0]]=hoursTier(r[0]);sj("ga_msq",MQ)}   /* players who already earned tiers by hours keep them */
+MQ.c=MQ.c||{};MQ.n=MQ.n||{};MQ.gf=MQ.gf||{};
+const cs=c=>MQ.c[c]||(MQ.c[c]={k:0,d:0,r:0,w:0,hl:0,u:{},h:{}});
+const svq=()=>sj("ga_msq",MQ);
+/* signature quests: [type, key, base amount, text, ultimate?]  type: hit/kill/dmg (by damage source name), use (ability key), heal */
+const SIG={
+ glass:[["hit",["Glass Plane"],50,"Land Glass Plane {n} times on an enemy"],["kill",["Dual Pistols"],15,"Kill {n} Enemies with Dual Pistols Active"],["dmg",["Reflection"],1000,"Reflect {n} damage with Reflection Shard"]],
+ builder:[["hit",["Nail Throw"],40,"Land Nail Throw {n} times on an enemy"],["dmg",["Electrical Zone"],800,"Deal {n} damage with Electrical Zone"],["use","v",3,"Call the Absolute Robot {n} times",1]],
+ ninja:[["use","z",80,"Throw Shuriken {n} times"],["dmg",["Caltrops"],600,"Deal {n} damage with Caltrops"],["dmg",["Katana Counter"],400,"Slash back {n} damage with Katana Counter"]],
+ gunner:[["use","f",40,"Throw Molotov {n} times"],["use","x",40,"Throw Flashbang {n} times"],["use","v",3,"Fire the Unlimited Minigun {n} times",1]],
+ seeker:[["hit",["Seeking Snipe"],40,"Land Seeking Snipe {n} times on an enemy"],["hit",["Locked on Sniper"],6,"Land Locked on Sniper {n} times",1],["use","c",100,"Use Swift Dash {n} times"]],
+ arctic:[["hit",["Ice Spear"],40,"Land Ice Spear {n} times on an enemy"],["hit",["Frost Freeze"],50,"Land Frost Freeze {n} times on an enemy"],["hit",["Arctic Bomb"],10,"Land Arctic Bomb {n} times",1]],
+ sun:[["dmg",["Fire Breath"],3000,"Deal {n} damage with Fire Breath"],["dmg",["Solar Beam"],1200,"Deal {n} damage with Solar Beam"],["use","v",3,"Unleash SuperHeat {n} times",1]],
+ diamond:[["hit",["Backstab"],50,"Land Backstab {n} times on an enemy"],["hit",["Knife Throw"],60,"Land Knife Throw {n} times on an enemy"],["dmg",["Jewel Storm"],600,"Deal {n} damage with Jewel Storm"]],
+ sight:[["hit",["Wind Arrow"],40,"Land Wind Arrow {n} times on an enemy"],["hit",["War Axe"],50,"Land War Axe {n} times on an enemy"],["hit",["Sharp Spear"],50,"Land Sharp Spear {n} times on an enemy"]],
+ blue:[["dmg",["Absorption"],3000,"Deal {n} damage with Blue Absorption"],["dmg",["Moon Storm"],800,"Deal {n} damage with Moon Storm"],["hit",["Ice Beam"],50,"Land Artic Beam {n} times on an enemy"]],
+ hook:[["hit",["Pull"],50,"Land Pull {n} times on an enemy"],["use","x",50,"Fire Cannon Hand {n} times"],["hit",["Mimic"],120,"Get bitten by Plunder chests {n} times on enemies"]],
+ forest:[["hit",["Thorns"],300,"Land {n} Thorns on enemies"],["hit",["Lasso"],40,"Land Rainforest Lasso {n} times on an enemy"],["hit",["Root Grab"],40,"Land Root Grab {n} times on an enemy"]],
+ medic:[["heal",0,3000,"Heal {n} HP for your team"],["hit",["Heart Impale"],40,"Land Heart Impale {n} times on an enemy"],["use","v",3,"Cast Imperial Revival {n} times",1]],
+ warp:[["hit",["Golden Dash"],100,"Land Golden Dash {n} times on an enemy"],["hit",["Quantum Portal"],60,"Land Quantum Portals {n} times on an enemy"],["dmg",["Bio Nexus"],800,"Deal {n} damage with Bio Nexus"]],
+ flame:[["hit",["Staff Spear"],40,"Land Spear Staff {n} times on an enemy"],["hit",["Bear Trap"],25,"Trap {n} enemies with Bear Traps"],["dmg",["Ember Shield"],600,"Deal {n} damage with Ember Shield"]],
+ dual:[["dmg",["Dark Beam"],2000,"Deal {n} damage with Dark Beam"],["heal",0,3000,"Heal {n} HP for your team"],["dmg",["Yang Dragon"],600,"Deal {n} damage with the Yang Dragon"]],
+ storm:[["hit",["Lightning"],200,"Land Lightning Wand {n} times on an enemy"],["use","x",40,"Summon Lightning Tornado {n} times"],["use","v",3,"Become the Monarch of the Storm {n} times",1]]};
+const KILLS=[100,300,700,1500,3000],RANKED=[15,30,60,100,150],MUL=[1,2.5,5,9,15],MULU=[1,2,4,7,12];
+const nice=n=>n>=1000?Math.round(n/100)*100:n>=100?Math.round(n/10)*10:n>=20?Math.round(n/5)*5:Math.round(n);
+const fmtT=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
+function sigVal(c,sp){const S=cs(c),ty=sp[0];
+ if(ty==="use")return S.u[sp[1]]||0;
+ if(ty==="heal")return Math.round(S.hl||0);
+ let v=0;for(const n of sp[1]){const h=S.h[n];if(h)v+=ty==="hit"?h[0]:ty==="dmg"?h[1]:h[2]}return Math.round(v)}
+function quests(c,t){
+ const S=cs(c),sg=SIG[c]||[],out=[],hr=HRS[t];
+ const mk=(i)=>{const sp=sg[i];if(!sp)return null;const mu=(sp[4]?MULU:MUL)[t],goal=nice(sp[2]*mu);return{txt:sp[3].replace("{n}",goal),goal,val:()=>sigVal(c,sp)}};
+ out.push({txt:`Play ${CN(c)} for ${hr} Hour${hr>1?"s":""}`,goal:hr*3600,val:()=>PT[c]||0,time:1});
+ out.push({txt:`Kill ${KILLS[t]} Enemies`,goal:KILLS[t],val:()=>S.k||0});
+ const a=mk(0);if(a)out.push(a);
+ out.push({txt:`Play ${RANKED[t]} Ranked Matches with ${CN(c)}`,goal:RANKED[t],val:()=>S.r||0});
+ for(const i of[1,2]){const q=mk(i);if(q)out.push(q)}
+ return out}
+const tierDone=(c,t)=>t<(MQ.gf[c]||0)||quests(c,t).every(q=>q.val()>=q.goal);
+const tierOf=c=>{let t=0;while(t<5&&tierDone(c,t))t++;return t};
+const titleOf=c=>{const t=tierOf(c);return t?NAMES[c][t-1]:""};
+window.msOwn=(c,i)=>tierOf(c)>=i-8;
+window.msNeed=(c,i)=>"quests";
+window.msInfo=(c,i)=>{const t=i-9,n=(NAMES[c]||[])[t]||"Milestone",qs=quests(c,t),done=qs.filter(q=>q.val()>=q.goal).length;
+ return[`${n} (${TIERW[t]})`,`Milestone ${t+1}/5 · ${done}/${qs.length} quests done · finish them in Shop > Quests · unlocks the title "${n}" and this skin`]};
+window.msTitle=titleOf;
+window.msTier=tierOf;
+/* ---------- tracking ---------- */
+const tracking=()=>state.phase==="live"&&me&&map.variant!=="prac"&&!state.recorded;
+const dm0=damage;damage=function(v,amt,by,how,head){
+ const tr=by===me&&me&&v&&v!==me&&!v.isDeploy&&v.team!==me.team&&tracking()&&how;
+ let before=0,was=false;
+ if(tr){was=v.alive;before=(v.mechT>0?v.mechHp:v.hp)+(v.over||0)}
+ const r=dm0(v,amt,by,how,head);
+ if(tr&&was){const after=Math.max(0,(v.mechT>0?v.mechHp:v.hp))+(v.over||0),dealt=Math.max(0,before-after),killed=!v.alive;
+  if(dealt>0||killed){const c=me.baseChar||me.char,S=cs(c),h=S.h[how]||(S.h[how]=[0,0,0]);h[0]++;h[1]+=dealt;if(killed)h[2]++;
+}}
+ return r};
+const ab0=ability;ability=function(f,k){const r=ab0(f,k);if(r&&f===me&&!f.isBot&&tracking()){const S=cs(me.baseChar||me.char);S.u[k]=(S.u[k]||0)+1}return r};
+let saveT=0;const st0=step;step=function(dt){st0(dt);saveT+=dt;if(saveT>10){saveT=0;svq()}};
+/* ---------- weekly quests ---------- */
+const wk=()=>{const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return m.getFullYear()+"-"+(m.getMonth()+1)+"-"+m.getDate()};
+const wkEnd=()=>{const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)+7);return m.getTime()};
+const WT=[["Get {n} kills",[60,90,130],"k"],["Deal {n} damage",[7000,10000,14000],"d"],["Win {n} matches",[5,8,12],"w"],["Play {n} matches",[12,18,25],"p"],["Get {n} assists",[20,35,50],"a"],["Play {n} Ranked matches",[4,7,10],"r"],["Play as {n} different characters",[4,5,6],"c"],["Play {n} different game modes",[3,4,5],"m"]];
+const WTIER=[0,0,1,1,2],WCOIN=[250,250,400,400,700],WXP=[120,120,200,200,350];
+let WK=ld("ga_wk",null);
+function rollWeek(){if(WK&&WK.week===wk())return;
+ let h=0;for(const ch of wk())h=(h*31+ch.charCodeAt(0))>>>0;
+ const idx=WT.map((_,i)=>i),pick=[];for(let i=0;i<5;i++){h=(h*1103515245+12345)>>>0;pick.push(idx.splice(h%idx.length,1)[0])}
+ WK={week:wk(),chars:[],modes:[],bonus:false,list:pick.map((t,i)=>{const T=WT[t],g=T[1][WTIER[i]];return{t:T[2],txt:T[0].replace("{n}",g),goal:g,prog:0,coins:WCOIN[i],xp:WXP[i],done:false}})};sj("ga_wk",WK)}
+rollWeek();
+function weeklyUpdate(m){rollWeek();let msg="";
+ if(!WK.chars.includes(m.char))WK.chars.push(m.char);if(!WK.modes.includes(m.mode))WK.modes.push(m.mode);
+ for(const c of WK.list){if(c.done)continue;
+  if(c.t==="k")c.prog+=m.k;else if(c.t==="d")c.prog+=m.d;else if(c.t==="w")c.prog+=m.w?1:0;else if(c.t==="p")c.prog+=1;else if(c.t==="a")c.prog+=m.a;else if(c.t==="r")c.prog+=m.r?1:0;else if(c.t==="c")c.prog=WK.chars.length;else if(c.t==="m")c.prog=WK.modes.length;
+  if(c.prog>=c.goal){c.prog=c.goal;c.done=true;GA.W().coins+=c.coins;GA.addXp(c.xp);msg+=`<div style="color:#7df0b0">Weekly quest done: ${c.txt} · +${c.coins} coins · +${c.xp} XP</div>`}}
+ if(!WK.bonus&&WK.list.every(c=>c.done)){WK.bonus=true;GA.W().coins+=800;let fl="";if(window.XM&&XM.live()){XM.addFlakes(25);fl=" · +25 ❄"}GA.addXp(300);msg+=`<div style="color:#ffd54a;font-weight:800">All weekly quests done! +800 coins · +300 XP${fl}</div>`}
+ sj("ga_wk",WK);return msg}
+/* ---------- rank titles ---------- */
+const RK=[["Bronze","◈","#cd7f32"],["Silver","✦","#d4dbe6"],["Gold","✪","#ffd54a"],["Platinum","❂","#7fe8d8"],["Diamond","◆","#6fe6ff"],["Elite","⚜","#ff7a5a"],["Champion","♛","#c58bff"],["Glass Legend","✹","#ff4bd8"]];
+let RP=ld("ga_rkpk",{pk:-1,pl:0});
+const peak=()=>{const i=rankIdx();if(i>RP.pk&&(i>0||RP.pl>0)){RP.pk=i;sj("ga_rkpk",RP)}};
+peak();
+/* ---------- titles ---------- */
+const FT=[["xmas","Christmas","❄"],["jolly","Jolly","☃"],["fest","Festive","✺"]];
+const cloudOn=()=>{const c=ld("ga_acct_cloud",null);return !!(c&&c.uid)};
+function allTitles(){const L=[];
+ L.push({id:"ver",name:"Verified",sym:"✔",col:"#6fe6ff",own:cloudOn(),how:"Sign in to a Firebase cloud account. It marks a real account only: it does not protect you from a ban."});
+ RK.forEach((r,i)=>L.push({id:"rk"+i,name:r[0],sym:r[1],col:r[2],own:RP.pk>=i,how:i?`Reach ${r[0]} rank in Ranked`:"Play one Ranked match"}));
+ FT.forEach(t=>L.push({id:t[0],name:t[1],sym:t[2],col:"#bfe9ff",own:!!(window.XM&&XM.titleOwn&&XM.titleOwn(t[0])),how:"Buy it in the Winter Fest store with snowflakes"}));
+ return L}
+const msTitles=c=>NAMES[c].map((n,t)=>({id:"ms:"+c+":"+t,name:n,sym:"★".repeat(t+1),col:(LOOK[c]&&LOOK[c][0])||"#ffd54a",own:tierOf(c)>t,how:`Finish all quests of ${CN(c)} milestone ${t+1}`}));
+let EQT=ld("ga_ttl","auto");
+const findTitle=id=>{for(const t of allTitles())if(t.id===id)return t;const m=/^ms:(\w+):(\d)$/.exec(id);if(m&&NAMES[m[1]])return msTitles(m[1])[+m[2]];return null};
+function myTag(){/* [symbol, title text] shown on the scoreboard */
+ const c=me&&(me.baseChar||me.char);
+ if(EQT==="none")return["",""];
+ if(EQT!=="auto"){const t=findTitle(EQT);if(t&&t.own)return[t.sym,t.name]}
+ const n=tierOf(c);return n?["★".repeat(n),NAMES[c][n-1]]:["",""]}
+window.myTitleTag=myTag;
+const nm0=newMatch;newMatch=function(){nm0();if(me){const[s,t]=myTag();me.name=s||t?`${s?s+" ":""}You${t?" · "+t:""}`:"You"}};
+/* ---------- recording matches ---------- */
+const rm0=recordMatch;recordMatch=function(){
+ const was=state.recorded;rm0();
+ if(was||state.recorded===false||map.variant==="prac"||!me)return;
+ const c=me.baseChar||me.char,S=cs(c),before=tierOf(c),win=winnerTeam()===0&&!tiedTop();
+ S.k+=me.kills||0;S.d+=Math.round(me.dmg||0);S.hl=(S.hl||0)+(me.healed||0);if(state.ranked){S.r++;RP.pl++}if(win)S.w++;
+ let msg=weeklyUpdate({char:c,k:me.kills||0,d:Math.round(me.dmg||0),w:win,a:me.assists||0,r:!!state.ranked,mode:state.ranked?"R"+(map.variant||map.mode):(map.variant||map.mode)});
+ const after=tierOf(c);
+ if(after>before)for(let t=before;t<after;t++){msg+=`<div style="color:#ffd54a;font-weight:800">MILESTONE ${t+1} COMPLETE · ${CN(c)} · new skin and the title "${NAMES[c][t]}"</div>`}
+ peak();sj("ga_rkpk",RP);
+ svq();GA.sv();state.matchMsg=(state.matchMsg||"")+msg;GA.badge()};
+/* the old milestone box in the character screen */
+const sd0=showDetail;showDetail=function(){sd0();if(state.rnd)return;const d=$("#detail"),f=d&&d.firstElementChild;
+ if(f&&/MILESTONES/.test(f.textContent)){const c=state.char,t=tierOf(c),qs=t<5?quests(c,t):[],dn=qs.filter(q=>q.val()>=q.goal).length;
+  f.innerHTML=`<b style="color:var(--acc);letter-spacing:2px;font-size:12px">MILESTONES</b> ${t?`<span style="color:#ffd54a">${"★".repeat(t)} ${titleOf(c)}</span>`:""}<br>Time played: <b>${fmtT(PT[c]||0)}</b>${t<5?` · next milestone: ${dn}/${qs.length} quests (Shop > Quests)`:" · all 5 milestones done"}`}};
+/* ---------- quest screen ---------- */
+let qSub="daily",qChar="glass";
+const bar=(v,g,time)=>{const p=Math.min(100,v/g*100);return`<div class="xpb" style="width:100%;margin-top:5px"><i style="width:${p}%"></i></div><small style="color:var(--dim)">${time?fmtT(v)+" / "+fmtT(g):Math.min(v,g).toLocaleString()+" / "+g.toLocaleString()}</small>`};
+window.QTAB=function(body){
+ if(qChar==="glass"&&state.char&&NAMES[state.char])qChar=state.char;
+ let h=`<div class="row" style="margin-bottom:10px"><button data-qs="daily" class="${qSub==="daily"?"sel":""}">Daily Quests</button><button data-qs="ms" class="${qSub==="ms"?"sel":""}">Milestone Quests</button><button data-qs="wk" class="${qSub==="wk"?"sel":""}">Weekly Quests</button></div>`;
+ if(qSub==="daily"){const D=GA.DAILY();h+=`<h2 style="margin:0 0 4px">Daily quests</h2><div style="color:var(--dim);font-size:13px;margin-bottom:10px">New quests every day at midnight. Matches in every mode count except the Practice Range.</div>`+((D&&D.list)||[]).map(c=>`<div class="dc"><b>${c.txt}</b> <span style="float:right;color:#ffd54a">${c.done?"DONE":"+"+c.coins+" coins · +"+c.xp+" XP"}</span>${bar(c.prog,c.goal)}</div>`).join("")}
+ else if(qSub==="wk"){rollWeek();const left=Math.max(0,wkEnd()-Date.now()),d=Math.floor(left/864e5),hh=Math.floor(left%864e5/36e5);
+  h+=`<h2 style="margin:0 0 4px">Weekly quests</h2><div style="color:var(--dim);font-size:13px;margin-bottom:10px">New quests every Monday · resets in ${d}d ${hh}h · all matches count except the Practice Range. Finish all 5 for a bonus of 800 coins, 300 XP${window.XM&&XM.live()?" and 25 ❄":""}.</div>`+
+  WK.list.map(c=>`<div class="dc"><b>${c.txt}</b> <span style="float:right;color:#ffd54a">${c.done?"DONE":"+"+c.coins+" coins · +"+c.xp+" XP"}</span>${bar(c.prog,c.goal)}</div>`).join("")+
+  `<div class="dc" style="border-color:${WK.bonus?"#7df0b0":"#23232b"}"><b>Weekly bonus</b> <span style="float:right;color:#ffd54a">${WK.bonus?"CLAIMED":"+800 coins · +300 XP"}</span><br><small style="color:var(--dim)">${WK.list.filter(c=>c.done).length} / 5 weekly quests done</small></div>`}
+ else{
+  h+=`<div class="row" style="margin-bottom:10px"><select id="qch">${ROSTER.map(r=>`<option value="${r[0]}" ${r[0]===qChar?"selected":""}>${r[1]}</option>`).join("")}</select><b style="color:#ffd54a">${tierOf(qChar)}/5 milestones</b>${tierOf(qChar)?`<span>· ${NAMES[qChar][tierOf(qChar)-1]}</span>`:""}</div>
+  <div style="color:var(--dim);font-size:13px;margin-bottom:8px">Each milestone has quests that need time on this character plus kills, ranked matches and its own abilities. Finish them all to unlock the milestone skin and title. Do them in order. Kills, damage and ranked matches are counted when a match ends.</div>`;
+  for(let t=0;t<5;t++){const qs=quests(qChar,t),done=tierDone(qChar,t),dn=qs.filter(q=>q.val()>=q.goal).length,locked=!done&&t>tierOf(qChar);
+   h+=`<div class="dc" style="${done?"border-color:#7df0b0":locked?"opacity:.55":""}"><b style="font-size:16px;color:${(LOOK[qChar]&&LOOK[qChar][0])||"#ffd54a"}">${NAMES[qChar][t]}</b> <span style="color:var(--dim)">${CN(qChar)} · ${TIERW[t]} · ${"★".repeat(t+1)}</span><span style="float:right;color:${done?"#7df0b0":"var(--dim)"}">${done?"COMPLETE":dn+" / "+qs.length}</span>
+   ${locked?`<div style="color:var(--dim);font-size:13px;margin-top:4px">${qs.length} quests · finish the milestone before it first</div>`:qs.map(q=>{const v=q.val(),ok=v>=q.goal;return`<div style="margin-top:8px;${ok?"color:#7df0b0":""}"><span>${ok?"✔":"○"} ${q.txt}</span>${bar(v,q.goal,q.time)}</div>`}).join("")}</div>`}}
+ body.innerHTML=h;
+ body.querySelectorAll("button[data-qs]").forEach(b=>b.onclick=()=>{qSub=b.dataset.qs;GA.shopRender()});
+ const s=body.querySelector("#qch");if(s)s.onchange=()=>{qChar=s.value;GA.shopRender()}};
+/* ---------- title screen (Locker) ---------- */
+let tChar="glass";
+window.TITAB=function(body){
+ if(tChar==="glass"&&state.char&&NAMES[state.char])tChar=state.char;
+ const card=t=>{const eq=EQT===t.id;return`<div class="sk ${eq?"eq":""}" style="${t.own?"":"opacity:.6"}"><div style="height:54px;border-radius:8px;background:linear-gradient(135deg,#12213d,#0a1224);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;letter-spacing:1px;color:${t.col}">${t.sym} ${esc(t.name)}</div><span class="tier" style="color:var(--dim);text-transform:none;letter-spacing:0;min-height:30px">${t.own?"Unlocked":esc(t.how)}</span><button data-t="${t.id}" ${t.own?"":"disabled"}>${eq?"Equipped":t.own?"Equip":"Locked"}</button></div>`};
+ const none=EQT==="none",auto=EQT==="auto",tg=myTag();
+ body.innerHTML=`<h2 style="margin:0 0 4px">Titles</h2><div style="color:var(--dim);font-size:13px;margin-bottom:10px">Your title shows next to your name on the scoreboard. Rank titles replace the star with that rank's symbol.</div>
+ <div class="row" style="margin-bottom:12px"><span>Showing: <b style="color:#ffd54a">${tg[0]||tg[1]?esc((tg[0]+" "+tg[1]).trim()):"No title"}</b></span><button data-t="auto" class="${auto?"sel":""}">Automatic (your character's milestone)</button><button data-t="none" class="${none?"sel":""}">No title</button></div>
+ <h3 style="margin:6px 0 8px;font-size:14px;letter-spacing:2px;color:var(--acc)">ACCOUNT, RANK AND EVENT TITLES</h3><div class="g" style="margin-bottom:14px">${allTitles().map(card).join("")}</div>
+ <h3 style="margin:6px 0 8px;font-size:14px;letter-spacing:2px;color:var(--acc)">MILESTONE TITLES</h3><div class="row" style="margin-bottom:8px"><select id="tch">${ROSTER.map(r=>`<option value="${r[0]}" ${r[0]===tChar?"selected":""}>${r[1]}</option>`).join("")}</select></div><div class="g">${msTitles(tChar).map(card).join("")}</div>`;
+ body.querySelectorAll("button[data-t]").forEach(b=>{if(!b.disabled)b.onclick=()=>{EQT=b.dataset.t;sj("ga_ttl",EQT);if(me){const[s,t]=myTag();me.name=s||t?`${s?s+" ":""}You${t?" · "+t:""}`:"You"}GA.shopRender()}});
+ const s=body.querySelector("#tch");if(s)s.onchange=()=>{tChar=s.value;GA.shopRender()}};
+/* home screen shortcut */
+const hr0=HOME.refresh;HOME.refresh=function(){hr0();const el=document.querySelector("#hdq");if(el&&!el.querySelector("#hquest"))el.insertAdjacentHTML("beforeend",'<button id="hquest" style="margin-top:8px;width:100%;padding:8px;font-weight:800;letter-spacing:2px">QUESTS &amp; WEEKLY ›</button>');
+ const b=document.querySelector("#hquest");if(b)b.onclick=()=>{GA.setTab("quest");document.querySelector("#shopbtn").click();GA.shopRender()}};
+/* ---------- ranked: 3 random modes every hour ---------- */
+const RO=()=>RANK_MODES.map(x=>x[0]);
+function hourModes(){const hr=Math.floor(Date.now()/36e5),ids=RO();let h=(hr*2654435761)>>>0;const out=[];
+ while(out.length<3&&ids.length){h=(Math.imul(h,1103515245)+12345)>>>0;h^=h>>>13;const i=(h>>>3)%ids.length;out.push(ids.splice(i,1)[0])}return out}
+let lastHr=-1;
+function syncRot(){const hr=Math.floor(Date.now()/36e5);if(hr===lastHr&&state.rm.size===3)return;lastHr=hr;state.rm=new Set(hourModes());state.rvote=null}
+window.rankHourModes=hourModes;
+renderRankOpts=function(){syncRot();const el=$("#rankopts"),left=36e5-Date.now()%36e5,m=Math.floor(left/6e4),names=Object.fromEntries(RANK_MODES);
+ el.innerHTML=`<h2 style="margin-top:18px">Ranked queue</h2><div style="color:var(--dim);font-size:13px;margin-bottom:8px">Ranked plays 3 random game modes each hour. A new set is picked every hour for everyone. The next step shows 3 random maps from these modes to vote on. Ranked uses the 5v5 versions where there is one, and Crown Holder is free for all.</div>
+ <div class="row" id="rq">${[...state.rm].map(id=>`<button class="sel" disabled style="opacity:1">${names[id]||id}</button>`).join("")}</div><div style="color:var(--dim);font-size:12px;margin-top:6px">New modes in ${m} min</div>`};
+/* leaving a ranked match costs 50 RP (also when the tab is closed mid-match) */
+const LEAVE=50,rkSave=()=>{try{localStorage.setItem("ga_rank",JSON.stringify(ranked))}catch(e){}};
+function leavePenalty(){const old=ranked.rp;ranked.rp=Math.max(0,old-LEAVE);rkSave();try{localStorage.removeItem("ga_rkact")}catch(e){}return old-ranked.rp}
+const mi0=matchInit;matchInit=function(){mi0();try{if(state.ranked)localStorage.setItem("ga_rkact","1");else localStorage.removeItem("ga_rkact")}catch(e){}};
+const rm1=recordMatch;recordMatch=function(){rm1();try{if(state.recorded)localStorage.removeItem("ga_rkact")}catch(e){}};
+const tm1=toMenu;toMenu=function(){const quit=state.ranked&&!state.recorded&&state.phase!=="menu"&&(()=>{try{return localStorage.getItem("ga_rkact")}catch(e){return null}})();let lost=0;if(quit)lost=leavePenalty();tm1();if(quit)setTimeout(()=>{try{callout(`You left a ranked match: -${lost} RP`,false)}catch(e){}},400)};
+try{if(localStorage.getItem("ga_rkact"))leavePenalty()}catch(e){}
+const bv1=buildRankVote;buildRankVote=function(){syncRot();bv1()};
+const rk0=rankUi;rankUi=function(){if(pickMode==="rank")syncRot();rk0()};
+}
 
 /* ===== ONLINE PLAY (kits18): lobby, links (Claude room / direct / same-computer), puppets, damage routing ===== */
 {
