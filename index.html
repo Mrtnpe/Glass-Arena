@@ -1784,7 +1784,7 @@ function drawMini(){
 
 /* ---------- input and menu ---------- */
 let trackpad=true,sens=1;
-try{trackpad=localStorage.getItem("ga_input")!=="mouse";sens=+localStorage.getItem("ga_sens")||1}catch(e){}
+try{trackpad=localStorage.getItem("ga_input2")==="trackpad";sens=+localStorage.getItem("ga_sens")||1}catch(e){}
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const scoped=()=>trackpad?!!keys.ShiftRight:rightDown||!!keys.ShiftRight;
 const keys={};let mouseDown=false,rightDown=false,locked=false,noLock=false,everLocked=false,released=false;
@@ -1912,7 +1912,7 @@ function updateBoard(){const show=!state.paused&&!!keys.Tab;$("#board").classLis
 function pick(id,items,cur,fn){const el=$(id);el.innerHTML="";items.forEach((it,i)=>{const b=document.createElement("button");b.className=i===cur?"sel":"";b.innerHTML=it;b.onclick=()=>{[...el.children].forEach(c=>c.className="");b.className="sel";fn(i)};el.appendChild(b)})}
 function preview(){$("#capbar").innerHTML="";$("#capbar")._v="";loadMap(state.mapPick);for(const f of fighters)f.m.g.visible=false;for(const p of[...projectiles,...orbs,...deploys,...zones,...ropes])scene.remove(p.m);vm.visible=false}
 function refreshText(){showDetail();if(state.paused&&!$("#s-pause").classList.contains("hidden")){const[kit,common]=kitRows(me.char);$("#ptable").innerHTML=rows([...kit,...common])}}
-pick("#inputs",["Trackpad<small>E shoots, clicks never fire</small>","Mouse<small>Left click shoots</small>"],trackpad?0:1,i=>{trackpad=i===0;mouseDown=rightDown=false;save("ga_input",trackpad?"trackpad":"mouse");refreshText()});
+pick("#inputs",["Trackpad<small>E shoots, clicks never fire</small>","Mouse<small>Left click shoots</small>"],trackpad?0:1,i=>{trackpad=i===0;mouseDown=rightDown=false;save("ga_input2",trackpad?"trackpad":"mouse");refreshText()});
 $("#sens").value=sens;$("#sensv").textContent=sens.toFixed(1)+"x";
 $("#sens").oninput=e=>{sens=+e.target.value;$("#sensv").textContent=sens.toFixed(1)+"x";save("ga_sens",sens)};
 $("#vol").value=Math.round(volume*100);$("#volv").textContent=Math.round(volume*100)+"%";
@@ -2943,6 +2943,36 @@ const mf0=makeFighter;makeFighter=function(team,i,char){
  }catch(e){}
  return f};
 }
+/* ---- ranked map bans (Diamond and above) ---- */
+{
+const bv0=buildRankVote;
+const pool5=()=>{const ms=[...state.rm],opts=[];let g=0;while(opts.length<5&&g++<200){const m=ms[Math.floor(Math.random()*ms.length)],list=[];MAPS.forEach((x,i)=>{if((x.variant||x.mode)===m)list.push(i)});if(!list.length)continue;const i=list[Math.floor(Math.random()*list.length)];if(!opts.some(o=>o.i===i))opts.push({mode:m,i})}return opts};
+buildRankVote=function(){
+ if(!state.rvote)state.mban=null;
+ bv0();
+ if(!canBan())return;
+ const el=$("#rankvote"),rvc=$("#rvc"),msg=$("#rvmsg");if(!rvc)return;
+ if(!state.mban||!state.mban.pool.length){state.mban={pool:pool5(),mine:[],theirs:[],turn:"me",done:false};state.rvote={opts:[],pick:-1}}
+ const B=state.mban;
+ rvc.style.display="none";
+ const h=el.querySelector("h2");if(h)h.textContent="Ranked map bans";
+ const d=h&&h.nextElementSibling;if(d)d.textContent="Diamond and above: both teams take turns banning maps. You ban first, then the enemy team bans, until one map is left.";
+ let box=el.querySelector("#mbans");if(!box){box=document.createElement("div");box.id="mbans";box.className="cards";rvc.insertAdjacentElement("afterend",box)}
+ const left=()=>B.pool.filter((o,i)=>!B.mine.includes(i)&&!B.theirs.includes(i));
+ const finish=()=>{const l=left();if(l.length===1&&!B.done){B.done=true;const o=l[0];state.rvote={opts:[o],pick:0};state.mapPick=o.i;preview()}};
+ finish();
+ box.innerHTML="";
+ B.pool.forEach((o,i)=>{const m=MAPS[o.i],mine=B.mine.includes(i),th=B.theirs.includes(i),last=B.done&&left()[0]===o;
+  const b=document.createElement("button");b.className="card"+(last?" sel":"");b.disabled=mine||th||B.done;
+  b.style.opacity=(mine||th)?0.35:1;
+  b.innerHTML=`<canvas width="200" height="200"></canvas><b>${MODES[o.mode].name}</b><small>${m.name} · ${m.desc}</small>${mine?'<small style="color:#ff8a8a">BANNED BY YOU</small>':th?'<small style="color:#ff8a8a">BANNED BY ENEMY</small>':last?'<small style="color:#7fe3a0">PLAYING THIS MAP</small>':""}`;
+  b.onclick=()=>{if(B.done||mine||th)return;B.mine.push(i);
+   if(left().length>1){const l=B.pool.map((x,j)=>j).filter(j=>!B.mine.includes(j)&&!B.theirs.includes(j));B.theirs.push(l[Math.floor(Math.random()*l.length)])}
+   finish();buildRankVote()};
+  box.appendChild(b);drawThumb(b.firstChild,m)});
+ if(msg)msg.textContent=B.done?"Map decided: "+MAPS[left()[0].i].name+". Pick your character bans below, then press NEXT.":"Your turn: ban a map ("+(left().length-1)+" ban"+(left().length-1===1?"":"s")+" left in total).";
+};
+}
 
 /* ===== ONLINE PLAY (kits18): lobby, links (Claude room / direct / same-computer), puppets, damage routing ===== */
 {
@@ -3019,10 +3049,10 @@ const NET=window.NET={on:false,host:false,kind:"",code:"",id:mkId(),name:ldS("ga
 const myEq=()=>{try{const e=GA.EQ();return[e["char:"+state.char]||0,e.gun||0,e.tracer||0,e.crown||0,e.burst||0]}catch(x){return[0,0,0,0,0]}};
 const mk=async kind=>{if(kind==="room")return RoomLink(NET.id);if(kind==="peer")return PeerLink(NET.id);return BCLink(NET.id)};
 NET.open=async(kind,code,asHost,tries)=>{
- if(NET.busy)return;NET.busy=true;NET.err="";render();
+ if(NET.busy)return;NET.err="";{const nm=cleanName(NET.name);if(nm.bad){NET.err=nm.why;render();return}NET.name=nm.name;svS("ga_name",NET.name)}NET.busy=true;render();
  try{
   NET.leave(true);
-  NET.name=(NET.name||"Player").slice(0,14);svS("ga_name",NET.name);
+  NET.name=(NET.name||"Player").slice(0,14);
   const L=await mk(kind);NET.link=L;NET.kind=kind;NET.code=code;NET.host=asHost;NET.peers={};NET.hostId=asHost?NET.id:"";NET.j=Date.now();
   NET.q=[];NET.qid=0;NET.qe=Math.floor(Math.random()*1e6);NET.seen={};NET.ack={};NET.curMid=0;NET.inMatch=false;
   if(asHost){NET.L={m:"ko",mp:"",bots:true,nb:3,df:diffIdx,tm:{},M:null};NET.mid=0}
@@ -3132,12 +3162,14 @@ NET.applySnap=p=>{
 NET.skin=f=>{if(f.puppet&&f.eq&&(f.eq[0]||f.eq[1])&&window.skinPreFor){const n0=f.m.body.children.length;try{skinPreFor(f.char,f.eq[0]||0,f.eq[1]||0)(f.m);const k=f.m.body.children;if(k.length>n0)f.m.xpx=k[k.length-1]}catch(e){}}};
 NET.applyG=G=>{
  if(!G)return;
+ if(G.ht!=null&&map.variant==="hill"&&caps.length>=3){state.hillT=G.ht;const hi=Math.floor(G.ht/40)%3;if(hi!==state.hillIdx){state.hillIdx=hi;const a0=activeCaps()[0];if(a0&&G.ht>1)callout("Hill moved to "+a0.name,false)}const a1=activeCaps()[0];for(const c of caps)for(const m of c.parts)m.visible=c===a1}
  if(G.ph&&state.phase!=="over"&&state.phase!=="menu"&&G.ph!==state.phase&&(G.ph==="buy"||G.ph==="live"||G.ph==="end")){state.phase=G.ph}
  state.t=G.t;state.time=G.tm;state.round=G.rd;
  for(let l=0;l<2;l++)state.score[l]=G.sc[NET.ntOfLt[l]]||0;
  if(G.cp&&map.mode==="cap"){const lt=n=>n<0?-1:(n===NET.myNt?0:1);G.cp.forEach((a,i)=>{const c=caps[i];if(!c)return;c.owner=lt(a[0]);c.p=a[1];c.contested=!!a[2];c.capT=a[3]<0?undefined:lt(a[3]);const col=capColor(c.owner);for(const m of c.parts)m.material.color.setHex(col)})}
 };
 NET.gstate=()=>{const sc=[0,0];for(let l=0;l<2;l++)sc[NET.ntOfLt[l]]=Math.floor(state.score[l]||0);const g={ph:state.phase,t:R(state.t,1),tm:R(state.time,1),rd:state.round,sc};
+ if(map.variant==="hill")g.ht=R(state.hillT,1);
  if(map.mode==="cap")g.cp=caps.map(c=>[c.owner<0?-1:NET.ntOfLt[c.owner],R(c.p,2),c.contested?1:0,c.capT==null?-1:NET.ntOfLt[c.capT]]);return g};
 window.NETPUP=(f,dt)=>{
  const n=f.net;if(!n)return;
@@ -3152,6 +3184,7 @@ window.NETOVER=()=>{if(NET.host)NET.emit({k:"g",g:"over"})};
 /* ----- send loop ----- */
 NET.compose=()=>{
  const full={i:NET.id,n:NET.name,c:state.char,j:NET.j,v:VER,e:myEq(),L:null,s:null,q:null,a:null,G:null,b:NET.curMid};
+ if(NET.myChat&&performance.now()-NET.myChat.at<5000)full.ch=NET.myChat.m;
  if(NET.host){const Lp=Object.assign({},NET.L);if(NET.inMatch){Lp.st=1;const M=NET.L.M;if(M&&alivePeers().every(x=>x.p.b===M.id||!M.ro.some(r=>r.o===x.p.i&&!r.b)))Lp.M=null}full.L=Lp}
  if(NET.inMatch){
   // flush damage accumulators into events
@@ -3249,7 +3282,7 @@ NET.makeRoster=()=>{
  else{
   const cnt=[0,0],tm=hum.map((p,i)=>md==="prac"?0:NET.teamOf(p.id,i));
   hum.forEach((p,i)=>{let t=tm[i];if(md!=="prac"){if(cnt[t]>=5)t=1-t;if(cnt[t]>=5)return}ro.push(H(p,t,cnt[t]++))});
-  if(md==="ko"||md==="tdm"||md==="cap"){if(L.bots)for(let t=0;t<2;t++){const used=new Set(ro.filter(r=>r.t===t).map(r=>r.c));const pk=shuffle(ids.filter(c=>!used.has(c)));while(cnt[t]<5)ro.push(B(t,cnt[t]++,pk.pop()||rc()))}}
+  if(BOTMODES.has(md)){if(L.bots)for(let t=0;t<2;t++){const used=new Set(ro.filter(r=>r.t===t).map(r=>r.c));const pk=shuffle(ids.filter(c=>!used.has(c)));while(cnt[t]<5)ro.push(B(t,cnt[t]++,pk.pop()||rc()))}}
   else{const n=Math.max(0,Math.min(8,L.nb|0));const pk=shuffle(ids.slice());for(let i=0;i<n;i++)ro.push(B(1,i,pk[i%pk.length]))}}
  return ro};
 NET.hostStart=()=>{
@@ -3307,7 +3340,8 @@ $("#netgo").onclick=()=>{$("#netgo").style.display="none";try{lock()}catch(e){}t
 const hasRoom=()=>!!(window.claude&&typeof claude.use==="function");
 let pend=null;
 const setH=(b,h)=>{if(b._h===h)return false;b._h=h;b.innerHTML=h;return true};
-const modeName={ko:"Knockout",tdm:"Respawn",cap:"Capture Zones",duel:"1v1 Duel",prac:"Practice Range"};
+const modeName={ko:"Knockout",tdm:"Respawn",cap:"Capture Zones",hill:"King of the Hill",rush:"Ultimate Rush",last:"Last Team Standing",duel:"1v1 Duel",prac:"Practice Range"};
+const BOTMODES=new Set(["ko","tdm","cap","hill","rush","last"]);
 function transports(){const a=[];if(hasRoom())a.push(["room","Claude room (inside this page)"]);a.push(["peer","Direct over the internet"+(hasRoom()?" (not available inside Claude)":"")]);a.push(["bc","This computer only (other tabs)"]);return a}
 let sel=ldS("ga_nettr","")||"";
 function render(force){
@@ -3334,20 +3368,24 @@ function render(force){
  const maps=MAPS.filter(x=>(x.variant||x.mode)===(L.m||"ko"));
  if(!setH(b,`<h2>LOBBY</h2><div class="row"><div class="code">${esc(NET.code)}</div><div class="note" style="margin:0">Share this code with your friends.<br>${NET.kind==="room"?"Friends need access to this page.":NET.kind==="bc"?"Open the game in another tab and join with this code.":"Friends join from the game's Online button."}</div>
   <button id="ncopy" style="margin-left:auto">Copy code</button></div>
+  ${link?`<div class="row"><label>LINK</label><input id="nlink" readonly value="${esc(link)}" style="flex:1;min-width:0"><button id="ncopyl">Copy link</button></div>`:""}
   <table><tr><th>PLAYER</th><th>CHARACTER</th><th>TEAM</th></tr>${pl.map((p,i)=>{const t=L.m==="prac"?0:NET.teamOf(p.id,i),me_=p.id===NET.id;return`<tr><td>${esc(p.n)}${p.id===NET.hostId?" <span class='t0'>HOST</span>":""}${me_?" <small>(you)</small>":""}</td>
   <td>${me_?`<select id="nch">${ROSTER.map(r=>`<option value="${r[0]}" ${r[0]===state.char?"selected":""}>${esc(r[1])}</option>`).join("")}</select>`:esc((info(p.c)||[0,p.c])[1])}</td>
   <td>${L.m==="prac"?"-":isH?`<button data-team="${p.id}" class="${t?"t1":"t0"}">${t?"RED":"BLUE"}</button>`:`<span class="${t?"t1":"t0"}">${t?"RED":"BLUE"}</span>`}</td></tr>`}).join("")}</table>
   ${isH?`<div class="row"><label>MODE</label>${Object.keys(modeName).map(k=>`<button data-mode="${k}" class="${L.m===k?"on":""}">${modeName[k]}</button>`).join("")}
   <label style="margin-left:10px">MAP</label><select id="nmap"><option value="*" ${L.mp==="*"?"selected":""}>Random map</option>${maps.map(x=>`<option ${x.name===L.mp?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
-  <div class="row"><label>BOTS</label>${(L.m==="ko"||L.m==="tdm"||L.m==="cap")?`<button id="nbots" class="${L.bots?"on":""}">${L.bots?"Fill teams with bots":"No bots"}</button>`:L.m==="prac"?`<button data-nb="-1">-</button><b>${L.nb} dummies</b><button data-nb="1">+</button>`:`<span style="color:var(--dim)">A bot fills the empty side</span>`}
+  <div class="row"><label>BOTS</label>${BOTMODES.has(L.m)?`<button id="nbots" class="${L.bots?"on":""}">${L.bots?"Fill teams with bots":"No bots"}</button>`:L.m==="prac"?`<button data-nb="-1">-</button><b>${L.nb} dummies</b><button data-nb="1">+</button>`:`<span style="color:var(--dim)">A bot fills the empty side</span>`}
   <label style="margin-left:10px">BOT LEVEL</label>${["Easy","Normal","Hard"].map((n,i)=>`<button data-df="${i}" class="${L.df===i?"on":""}">${n}</button>`).join("")}</div>
   <div class="row"><button class="go" id="nstart">Start match</button><button id="nhide" style="margin-left:auto">Hide</button><button id="nleave">Leave room</button></div>`
   :`<div class="row"><b>${esc(modeName[L.m]||"")}</b><span style="color:var(--dim)">${esc(L.mp||"")}</span><span style="color:var(--dim);margin-left:auto">${L.st?"A match is in progress. You can join the next one.":"Waiting for the host to start..."}</span><button id="nhide">Hide</button><button id="nleave">Leave room</button></div>`}
   ${L.msg?`<div class="err">${esc(L.msg)}</div>`:""}${NET.err?`<div class="err">${esc(NET.err)}</div>`:""}
+  ${chatHtml()}
   <div class="note">Pick your character here. Up to 10 players; bots fill any empty spots. Esc opens the pause menu, but the match keeps running for everyone.</div>`))return;
  const ch=$("#nch");if(ch)ch.onchange=e=>{state.char=e.target.value;NET.urgent=true;try{preview()}catch(x){}render(true)};
  $("#ncopy").onclick=async()=>{try{await navigator.clipboard.writeText(NET.code);$("#ncopy").textContent="Copied"}catch(e){$("#ncopy").textContent=NET.code}};
  $("#nhide").onclick=()=>$("#netp").classList.add("hidden");
+ bindChat(b);
+ {const cl=$("#ncopyl");if(cl)cl.onclick=async()=>{try{await navigator.clipboard.writeText($("#nlink").value);cl.textContent="Copied"}catch(e){$("#nlink").select();cl.textContent="Select + copy"}};const li=$("#nlink");if(li){li.onkeydown=e=>e.stopPropagation();li.onfocus=()=>li.select()}}
  $("#nleave").onclick=()=>{NET.leave();NET.err="";render(true)};
  if(isH){
   for(const x of b.querySelectorAll("[data-team]"))x.onclick=()=>{const id=x.dataset.team,i=pl.findIndex(p=>p.id===id);NET.L.tm[id]=1-NET.teamOf(id,i);NET.urgent=true;render(true)};
@@ -3365,6 +3403,63 @@ addEventListener("keydown",e=>{if(!$("#netp").classList.contains("hidden")&&e.ke
 // invite links: #join-abcd
 const hm=/^#join-([a-z0-9]{4})/i.exec(location.hash||"");
 if(hm){pend=hm[1].toUpperCase();setTimeout(()=>{openPanel()},800)}
+
+/* ---------- name filter ---------- */
+const BAD_STRONG=["fuck","shit","bitch","cunt","nigg","fagg","whore","slut","rape","rapist","nazi","hitler","kkk","porn","pussy","bastard","dickhead","asshole","wank","twat","retard","molest","pedo","incest","jihad","cumshot","blowjob","handjob","dildo","orgasm","horny","nude","naked","suicide","kys","killyourself","faggot","spic","chink","kike","tranny","coon","gook","wetback","beaner","nigger"];
+const BAD_WORD=new Set(["ass","sex","cum","fag","tit","tits","dick","cock","anus","penis","vagina","boob","boobs","balls","nut","nuts","sperm","gay","anal","dumb","idiot","stupid","loser","trash","scum","hoe","thot","simp"]);
+const LEET={"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s","!":"i","+":"t","|":"i","(":"c","€":"e","£":"l"};
+function normName(s){return String(s).toLowerCase().replace(/[01345788@$!+|(€£]/g,c=>LEET[c]||c).replace(/[^a-z]/g,"").replace(/(.)\1{2,}/g,"$1$1")}
+function badName(raw){
+ const n=normName(raw),sq=n.replace(/(.)\1+/g,"$1");
+ for(const w of BAD_STRONG){if(n.includes(w)||sq.includes(w.replace(/(.)\1+/g,"$1")))return true}
+ const toks=String(raw).replace(/([a-z])([A-Z])/g,"$1 $2").toLowerCase().split(/[^a-z0-9@$]+/).map(t=>normName(t)).filter(Boolean);
+ if(toks.some(t=>BAD_WORD.has(t)||BAD_WORD.has(t.replace(/(.)\1+/g,"$1"))))return true;
+ return BAD_WORD.has(n)||BAD_WORD.has(sq)}
+function cleanName(raw){
+ let name=String(raw==null?"":raw).replace(/[\u0000-\u001f\u007f<>]/g,"").replace(/\s+/g," ").trim().slice(0,14);
+ if(name.length<2)return{bad:true,why:"Pick a name with at least 2 characters.",name};
+ if(badName(name))return{bad:true,why:"That name isn't allowed. Please choose a friendlier name.",name};
+ return{bad:false,name}}
+NET.cleanName=cleanName;
+{const c=cleanName(NET.name);if(c.bad)NET.name="Player"+Math.floor(100+Math.random()*900);else NET.name=c.name}
+const safeName=(n,id)=>{const c=cleanName(n);if(!c.bad)return c.name;let h=0;for(const ch of String(id||n))h=(h*31+ch.charCodeAt(0))>>>0;return"Player"+(100+h%900)};
+
+/* ---------- quick chat (preset messages only) ---------- */
+const CH_GAME=[[1,"Hello"],[2,"Great"],[3,"Good Game"],[4,"Nice"]];
+NET.log=[];NET.cseen={};
+const chatText=(id,arg)=>id===1?"Hello":id===2?"Great":id===3?"Good Game":id===4?"Nice":id===10?"Lets do gamemode "+(modeName[arg]||"?"):id===11?"Start the Game":id===12?"BRB":id===13?"Make me Team "+(+arg===1?"RED":"BLUE"):null;
+function pushChat(n,id,arg){const t=chatText(id,arg);if(!t)return;NET.log.push({n,t,at:performance.now()});if(NET.log.length>30)NET.log.shift();NET.chatRev=(NET.chatRev||0)+1;NET.uiDirty=true;showFeed()}
+NET.say=(id,arg)=>{if(!NET.on||!chatText(id,arg))return;const now=performance.now();if(NET.lastSay&&now-NET.lastSay<900)return;NET.lastSay=now;NET.myChat={at:now,m:[Date.now()%1e9*10+Math.floor(Math.random()*10),id,arg==null?0:arg]};pushChat(NET.name,id,arg);NET.urgent=true;NET.pump(true);
+ if(NET.host&&id===13&&!NET.inMatch){NET.L.tm[NET.id]=+arg===1?1:0}};
+const onp0=NET.onpres;NET.onpres=p=>{
+ if(p&&p.i&&p.i!==NET.id){if(typeof p.n==="string")p.n=safeName(p.n,p.i);
+  const c=p.ch;if(Array.isArray(c)&&c.length>=2&&NET.cseen[p.i]!==c[0]){const first=NET.cseen[p.i]===undefined;NET.cseen[p.i]=c[0];
+   if(!first||NET.peers[p.i]||true){const id=c[1]|0,arg=id===10?String(c[2]):(c[2]|0);if(chatText(id,arg)){pushChat(p.n||"Player",id,arg);if(NET.host&&id===13&&!NET.inMatch)NET.L.tm[p.i]=arg===1?1:0}}}}
+ onp0(p)};
+function feedHtml(max){const now=performance.now();return NET.log.slice(-max).map(m=>`<div><b style="color:#ffd54a">${esc(m.n)}</b> ${esc(m.t)}</div>`).join("")}
+function chatHtml(){
+ const lobby=!NET.inMatch;if(!lobby)return"";
+ const mk=Object.keys(modeName).map(k=>`<option value="${k}" ${NET.cm===k?"selected":""}>${esc(modeName[k])}</option>`).join("");
+ return`<div style="margin-top:10px;border-top:1px solid #1c3248;padding-top:8px"><label>QUICK CHAT</label>
+ <div id="nfeed" style="min-height:44px;max-height:96px;overflow:auto;background:#0006;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:13px;line-height:1.5">${feedHtml(6)||'<span style="color:var(--dim)">No messages yet.</span>'}</div>
+ <div class="row" style="flex-wrap:wrap"><button data-say="10">Lets do gamemode</button><select id="cmode">${mk}</select>
+ <button data-say="11">Start the Game</button><button data-say="12">BRB</button>
+ <button data-say="13">Make me Team</button><select id="cteam"><option value="0">Blue</option><option value="1" ${NET.ct==="1"?"selected":""}>Red</option></select></div></div>`}
+function bindChat(b){
+ const cm=b.querySelector("#cmode"),ct=b.querySelector("#cteam");if(cm)cm.onchange=e=>{NET.cm=e.target.value};if(ct)ct.onchange=e=>{NET.ct=e.target.value};
+ for(const x of b.querySelectorAll("[data-say]"))x.onclick=()=>{const id=+x.dataset.say;NET.say(id,id===10?(cm?cm.value:"ko"):id===13?(ct?+ct.value:0):0)}}
+// in-game feed + menu
+document.body.insertAdjacentHTML("beforeend",'<div id="netfeed" style="position:fixed;left:14px;bottom:120px;z-index:6;font:600 14px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;max-width:320px;display:none"></div><div id="netcm" style="position:fixed;left:14px;bottom:200px;z-index:41;background:#0b1830ee;border:1px solid #2a4a7a;border-radius:12px;padding:10px 14px;color:#fff;font:700 15px system-ui,sans-serif;display:none;line-height:1.9"></div>');
+function showFeed(){const el=$("#netfeed");if(!el)return;if(!NET.inMatch){el.style.display="none";return}const now=performance.now(),rec=NET.log.filter(m=>now-m.at<8000).slice(-5);
+ el.innerHTML=rec.map(m=>`<div><b style="color:#ffd54a">${esc(m.n)}</b>: ${esc(m.t)}</div>`).join("");el.style.display=rec.length?"block":"none"}
+setInterval(showFeed,1000);
+let cmOpen=false;
+function cmShow(on){cmOpen=on;const el=$("#netcm");el.style.display=on?"block":"none";if(on)el.innerHTML='<div style="color:#8fb4e6;font-size:11px;letter-spacing:.14em">QUICK CHAT · press a number · Y to close</div>'+CH_GAME.map(c=>`<div><span style="color:#ffd54a">${c[0]}</span> ${c[1]}</div>`).join("")}
+addEventListener("keydown",e=>{
+ if(!NET.on||!NET.inMatch)return;const t=e.target&&e.target.tagName;if(t==="INPUT"||t==="SELECT"||t==="TEXTAREA")return;
+ if(e.code==="KeyY"&&!e.repeat){cmShow(!cmOpen);e.stopImmediatePropagation();e.preventDefault();return}
+ if(cmOpen){if(e.code==="Escape"){cmShow(false);return}const n=+e.key;if(n>=1&&n<=4){NET.say(n,0);cmShow(false)}e.stopImmediatePropagation();e.preventDefault()}},true);
+{const nm0=NET.toLobby;NET.toLobby=function(){cmShow(false);return nm0.apply(this,arguments)}}
 window.NETUI={render};
 }
 
