@@ -2757,7 +2757,7 @@ body.ishome #home{display:block}
 @media(max-width:900px){#hleft{width:200px}#hname{left:50%}#hfest{display:none}#hright{width:240px}}
 </style>`);
 document.body.insertAdjacentHTML("beforeend",`<div id="home"><div id="hgar"></div>
-<div id="htop"><button class="tab sel" data-t="play">PLAY</button><button class="tab" data-t="shop">SHOP</button><button class="tab fest" data-t="xmas">❄ WINTER FEST</button><button class="tab" data-t="daily">CHALLENGES</button><button class="tab" data-t="locker">LOCKER</button><button class="tab" data-t="stats">CAREER</button><button class="tab" data-t="online">PLAY ONLINE</button><span class="sp"></span><button class="tab" data-t="tut">HOW TO PLAY</button><button class="tab" data-t="quit">QUIT</button><button class="tab" data-t="set">SETTINGS</button><span class="hpill">🪙 <b id="hcoins">0</b></span><span class="hpill" style="margin-left:6px">LV <b id="hlv">1</b></span></div>
+<div id="htop"><button class="tab sel" data-t="play">PLAY</button><button class="tab" data-t="custom">CUSTOM</button><button class="tab" data-t="shop">SHOP</button><button class="tab fest" data-t="xmas">❄ WINTER FEST</button><button class="tab" data-t="daily">CHALLENGES</button><button class="tab" data-t="locker">LOCKER</button><button class="tab" data-t="stats">CAREER</button><button class="tab" data-t="online">PLAY ONLINE</button><span class="sp"></span><button class="tab" data-t="tut">HOW TO PLAY</button><button class="tab" data-t="quit">QUIT</button><button class="tab" data-t="set">SETTINGS</button><span class="hpill">🪙 <b id="hcoins">0</b></span><span class="hpill" style="margin-left:6px">LV <b id="hlv">1</b></span></div>
 <div id="hleft"><div class="hcard"><div class="hh">PLAYER LEVEL</div><div class="hb"><div class="lvl"><div class="n" id="hlvn">1</div><div style="flex:1"><small>NEXT LEVEL: +100 COINS</small><div class="xb"><i id="hxp" style="width:0"></i></div><small id="hxpt" style="margin-top:4px"></small></div></div></div></div>
 <div class="hcard"><div class="hh">DAILY CHALLENGES</div><div class="hb" id="hdq"></div></div></div>
 <div id="hfest" class="hcard"><div class="hh">❄ WINTER FEST</div><div class="hb"><div style="font:900 22px system-ui;color:#bfe9ff">❄ <span id="hfl">0</span> snowflakes</div><small style="color:#9fc0e6" id="hft"></small><button id="hfb">UNLOCK LIMITED SKINS</button></div></div>
@@ -2876,6 +2876,7 @@ $h("#htop").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset
  else if(t==="locker")openShop("char");
  else if(t==="stats"){renderStats();moveBox("#stats","CAREER STATS")}
  else if(t==="set")moveBox("#settings","SETTINGS");
+ else if(t==="custom")customUI();
  else if(t==="online")openPanel();
  else if(t==="tut")$("#tutbtn").click()
  else if(t==="quit"){release(true);if(window.NET&&NET.on)try{NET.leave()}catch(e){}modal(`<button class="x" id="hmx">Back</button><h2 style="margin:0 0 8px;letter-spacing:.1em">THANKS FOR PLAYING</h2><div style="color:#9fc0e6">Full screen and keyboard lock are off. Browsers only let a page close its own tab if it opened it, so close this tab with <b style="color:#fff">Ctrl+W</b> (Cmd+W on Mac) or the tab's X.</div>`);$h("#hmx").onclick=closeModal;try{window.close()}catch(e){}}});
@@ -2923,6 +2924,65 @@ select option{background:#14284c;color:#fff}
 #shop #shpv{border:1px solid #ffffff2a;border-radius:6px!important}
 #shop .sk .sw{border-radius:4px;overflow:hidden}
 </style>`);
+
+/* ---- custom matches ---- */
+document.head.insertAdjacentHTML("beforeend",'<style>#hmin input[type=number]{background:#0a1530;color:#fff;border:1px solid #2a4a7a;border-radius:8px;padding:9px 10px;font:600 14px system-ui;box-sizing:border-box}#htop .tab{white-space:nowrap}#htop{gap:2px}#htop .tab{padding-left:9px;padding-right:9px;font-size:13px}</style>');
+const CUSTOM=window.CUSTOM={on:false,saved:null,opt:null};
+const CMODES=["ko","tdm","cap","hill","rush","last","gun","crown"];
+function custRestore(){const s=CUSTOM.saved;if(s){Object.assign(MODES[s.key],s.orig)}CUSTOM.saved=null;CUSTOM.on=false}
+function custDefaults(k){const m=MODES[k];return{mode:k,map:"*",n0:5,n1:5,df:diffIdx,goal:m.goal,time:m.time,respawn:m.respawn==null?0:m.respawn,ult:false}}
+function customUI(){
+ const O=CUSTOM.opt=CUSTOM.opt||custDefaults("ko");
+ const maps=()=>{const l=[];MAPS.forEach((m,i)=>{if((m.variant||m.mode)===O.mode)l.push(i)});return l};
+ const LIM={n0:[1,5,1],n1:[1,5,1],goal:[1,300,1],time:[30,1200,10],respawn:[1,15,1]};
+ const draw=()=>{
+  const scr=$h("#hmin").scrollTop;
+  const m=MODES[O.mode],ffa=!!m.ffa,hasResp=m.respawn!=null,ko=O.mode==="ko"||O.mode==="last";
+  const goalMax=O.mode==="ko"?15:300;LIM.goal[1]=goalMax;
+  const H=t=>`<h3 style="margin:18px 0 8px;font-size:12px;letter-spacing:.14em;color:#9fc0e6">${t}</h3>`;
+  const chips=(key,opts,cur)=>`<div style="display:flex;gap:8px;flex-wrap:wrap">${opts.map(o=>`<button class="mc ${String(o[0])===String(cur)?"sel":""}" data-c="${key}" data-v="${o[0]}" style="padding:9px 16px;flex-direction:row;font-weight:800">${o[1]}</button>`).join("")}</div>`;
+  const step=(key,label,unit)=>`<div class="mc" style="cursor:default;gap:8px"><small style="letter-spacing:.1em;color:#9fc0e6">${label}</small><div style="display:flex;align-items:center;gap:10px"><button class="mc" data-s="${key}" data-d="-1" style="padding:6px 14px;font-size:18px;font-weight:900">−</button><b style="font-size:22px;min-width:48px;text-align:center">${O[key]}</b><button class="mc" data-s="${key}" data-d="1" style="padding:6px 14px;font-size:18px;font-weight:900">+</button><small>${unit||""}</small></div></div>`;
+  modal(`<button class="x" id="hmx">Close</button><h2 style="margin:0 0 4px;letter-spacing:.1em">CUSTOM MATCH</h2><div style="color:#9fc0e6;font-size:13px">Set your own rules and play against bots. Custom matches don't give coins, XP, snowflakes or rank points.</div>
+  ${H("GAME MODE")}<div class="grid">${CMODES.map(id=>{const x=MODES[id];return`<button class="mc ${id===O.mode?"sel":""}" data-m="${id}"><div class="art" style="background:${x.color}">${svg(x.icon)}</div><b>${x.name}</b><small>${x.desc||""}</small></button>`}).join("")}</div>
+  ${H("MAP")}<div class="grid"><button class="mc ${O.map==="*"?"sel":""}" data-map="*"><div class="art" style="background:#6b5bd6;font:900 40px system-ui">?</div><b>Random map</b><small>Surprise me</small></button>${maps().map(i=>{const x=MAPS[i];return`<button class="mc ${String(O.map)===String(i)?"sel":""}" data-map="${i}"><canvas width="200" height="200" style="width:100%;border-radius:6px;background:#0a1530"></canvas><b>${x.xmas?"❄ ":""}${x.name}</b><small>${x.desc||""}</small></button>`}).join("")}</div>
+  ${H("BOT DIFFICULTY")}${chips("df",DIFFS.map((d,i)=>[i,d.name]),O.df)}
+  ${H("ULTIMATES")}${chips("ult",[[0,"Normal"],[1,"Start fully charged"]],O.ult?1:0)}
+  ${H("RULES")}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${ffa?"":step("n0","YOUR TEAM SIZE","you + bots")+step("n1","ENEMY TEAM SIZE","bots")}${step("goal",ko?"ROUNDS TO WIN":"SCORE TO WIN","")}${step("time",ko?"ROUND TIME":"TIME LIMIT","seconds")}${hasResp?step("respawn","RESPAWN DELAY","seconds"):""}</div>
+  <div style="display:flex;gap:10px;margin-top:20px;position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,#12264a 30%)"><button class="mc" id="cgo" style="flex:1;padding:14px;font:900 16px system-ui;letter-spacing:.1em;background:#ffd54a;color:#1a1200;border-radius:10px;align-items:center">START CUSTOM MATCH</button><button class="mc" id="creset" style="padding:14px;border-radius:10px">Reset</button></div>`);
+  $h("#hmin").scrollTop=scr;
+  $h("#hmx").onclick=closeModal;
+  const box=$h("#hmin");
+  box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const keep={df:O.df,ult:O.ult,n0:O.n0,n1:O.n1};Object.assign(O,custDefaults(b.dataset.m),keep);draw()});
+  box.querySelectorAll("[data-map]").forEach(b=>{b.onclick=()=>{O.map=b.dataset.map;draw()};const cv=b.querySelector("canvas");if(cv)try{drawThumb(cv,MAPS[+b.dataset.map])}catch(e){}});
+  box.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(b.dataset.c==="df")O.df=+b.dataset.v;else O.ult=b.dataset.v==="1";draw()});
+  box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const key=b.dataset.s,L=LIM[key],d=+b.dataset.d*L[2];O[key]=Math.max(L[0],Math.min(L[1],O[key]+d));draw()});
+  $h("#creset").onclick=()=>{CUSTOM.opt=null;customUI()};
+  $h("#cgo").onclick=()=>startCustom(O)};
+ draw()}
+window.customUI=customUI;
+function startCustom(O){
+ custRestore();
+ const key=O.mode,m=MODES[key];
+ CUSTOM.saved={key,orig:{goal:m.goal,time:m.time,respawn:m.respawn}};
+ m.goal=O.goal;m.time=O.time;if(m.respawn!=null)m.respawn=O.respawn;
+ CUSTOM.on=true;CUSTOM.run=Object.assign({},O);
+ pickMode=key;state.ranked=false;state.bans=new Set();state.rvote=null;
+ const list=[];MAPS.forEach((x,i)=>{if((x.variant||x.mode)===key)list.push(i)});
+ state.mapPick=O.map==="*"?list[Math.floor(Math.random()*list.length)]:+O.map;
+ diffIdx=O.df;diff=DIFFS[O.df];
+ $h("#hmodal").classList.remove("on");HOME.wizard=true;HOME.hide();
+ play(true)}
+const nm20=newMatch;newMatch=function(){
+ nm20();
+ if(!CUSTOM.on||!CUSTOM.run||FFA)return;
+ const R=CUSTOM.run;
+ const keep=[];for(const f of fighters){const lim=f.team===0?R.n0:R.n1;if(f.i>=lim){scene.remove(f.m.g)}else keep.push(f)}
+ fighters=keep;me=fighters.find(f=>f.team===0&&f.i===0)||fighters[0];
+ if(R.ult)for(const f of fighters)f.ult=100};
+const rm20=recordMatch;recordMatch=function(){if(CUSTOM.on){state.recorded=true;return}rm20()};
+const tm20=toMenu;toMenu=function(){custRestore();tm20()};
+$("#tomenu").onclick=()=>toMenu();
+
 }
 /* ---- bot names and skins ---- */
 {
