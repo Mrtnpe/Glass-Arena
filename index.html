@@ -1513,7 +1513,7 @@ function move(f,input,dt){
  f.height+=clamp(target-f.height,-dt*6,dt*6);
  f.sprint=input.sprint&&!f.crouch&&f.height>1.6&&f.blockT<=0&&f.sniperT<=0&&!mech&&moving;
  let sp=f.sprint?7.8:f.height<1.6?2.8:5.2;if(f.blockT>0)sp=2.8;if(f.sniperT>0)sp=3.5;if(mech)sp=input.sprint?5.8:4.6;if(f.miniT>0)sp=Math.min(sp,4.2);
- const boost=(f.twT>0?1.3:1)*(f.slowT>0?0.6:1)*(f.agonyT>0?1.2:1)*(f.staffGone>0?1.2:1)*(f.hornT>0?1.2:1)*(f.ancientT>0?1.2:1)*(f.bountyT>0?1.2:1)*(f.char==="ninja"?1.15:1)*(inOwnMist(f)?1.25:1)*(f.swiftT>0?1.1:1)*(f.padT>0?1.3:1)*(f.inZone?1.2:1)*Math.pow(1.15,f.orbN);
+ const boost=(f.twT>0?1.3:1)*(f.slowT>0?0.6:1)*(f.agonyT>0?1.2:1)*(f.staffGone>0?1.2:1)*(f.hornT>0?1.2:1)*(f.ancientT>0?1.2:1)*(f.bountyT>0?1.2:1)*(f.char==="ninja"?1.15:1)*(f.hz9||1)*(inOwnMist(f)?1.25:1)*(f.swiftT>0?1.1:1)*(f.padT>0?1.3:1)*(f.inZone?1.2:1)*Math.pow(1.15,f.orbN);
  if(f.slideT>0){const s=(5+7*f.slideT/0.75)*boost*(ice?1.4:1)*(f.downhill>0?1.3:1);if(ice)f.slideT=Math.min(0.75,f.slideT+dt*0.55);f.vel.x=f.slideDir.x*s;f.vel.z=f.slideDir.z*s}
  else{const l=Math.hypot(input.x,input.z)||1,k=Math.min(1,dt*(!f.onGround?3:ice?2.2:14));f.vel.x+=(input.x/l*sp*boost-f.vel.x)*k;f.vel.z+=(input.z/l*sp*boost-f.vel.z)*k}
  if(f.glideT>0&&!f.onGround){f.vel.y=Math.max(f.vel.y,-2.5);const l=Math.hypot(input.x,input.z);if(l){f.vel.x+=(input.x/l*7.5-f.vel.x)*Math.min(1,dt*5);f.vel.z+=(input.z/l*7.5-f.vel.z)*Math.min(1,dt*5)}}
@@ -3654,16 +3654,16 @@ const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?
 const sj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const CG=window.CG={on:false};
-let CP=Object.assign({floor:1,abil:[],healed:[],freed:[],weapon:"pistol",intro:false,done:false},ld("ga_camp",{}));CP.c2=Object.assign({st:1,done:false,shard:false,intro:false},CP.c2||{});CP.c3=Object.assign({st:1,done:false,intro:false,seen:{}},CP.c3||{});
+let CP=Object.assign({floor:1,abil:[],healed:[],freed:[],weapon:"pistol",intro:false,done:false},ld("ga_camp",{}));CP.c2=Object.assign({st:1,done:false,shard:false,intro:false},CP.c2||{});CP.c3=Object.assign({st:1,done:false,intro:false,seen:{}},CP.c3||{});CP.c4=Object.assign({st:1,done:false,intro:false,seen:{}},CP.c4||{});CP.c5=Object.assign({st:1,done:false,intro:false,seen:{}},CP.c5||{});CP.c6=Object.assign({st:1,done:false,intro:false,seen:{}},CP.c6||{});CP.c7=Object.assign({st:1,done:false,intro:false,seen:{}},CP.c7||{});CP.c8=Object.assign({st:1,done:false,intro:false,seen:{}},CP.c8||{});CP.c9=Object.assign({st:1,done:false,intro:false,seen:{},horse:false},CP.c9||{});CP.c10=Object.assign({st:1,done:false,intro:false,seen:{}},CP.c10||{});
 const save=()=>sj("ga_camp",CP);
 Object.defineProperty(MODES,"camp",{value:Object.assign({},MODES.ko,{name:"Campaign",goal:1,time:1e9,respawn:1e9,desc:"Story mode"}),enumerable:false,configurable:true,writable:true});
-const WPN=()=>window.ZWP||{};
+const WPN=()=>Object.assign({bow:window.BOW4},window.ZWP||{});
 /* ---------- story ---------- */
-const CH=[["The Glass Penitentiary","#ff5a5a","#2a3a44"],["Jungle Sprawl","#9be34a","#13301a"],["Frozen Cliffs","#8fe3ff","#0f2a3a"],["Verdant Vault","#6dff8a","#0f3a1c"],["Sunken Foundry","#ffb04d","#3a220f"],["Ember Court","#ff6a2e","#3a130f"],["Mirror Maze","#d8d8ff","#23233a"],["Storm Citadel","#ffe14d","#2a2a0f"],["Hollow Sky","#b79cff","#1c0f3a"],["The Wrath","#ff1a1a","#1a0000"]];
+const CH=[["The Glass Penitentiary","#ff5a5a","#2a3a44"],["Jungle Sprawl","#9be34a","#13301a"],["Frozen Cliffs","#8fe3ff","#0f2a3a"],["Icicle Cave","#b0f0ff","#0c2236"],["Sunken Foundry","#ffb04d","#3a220f"],["Infiltration Zone","#5adf8a","#0f2a1a"],["Mirror Maze","#d8d8ff","#23233a"],["Verdant Forest","#5aff7a","#0f3a1a"],["Storm Citadel","#ffe14d","#2a2a0f"],["Wrath Castle","#ff1a1a","#1a0000"]];
 const BOSSES={2:["ninja","Silent Ninja","q"],4:["seeker","Long Seeker","f"],6:["flame","Trapping Flame","z"],8:["builder","Mechanical Builder","x"],10:["sun","The Warden","c"]};
 const CAPT={1:"arctic",3:"medic",5:"hook",7:"dual",9:"warp"};
 const OPEN=[["narr","Somewhere beneath the arena, inside the simulation, there is a place that was never meant to be seen."],["glass","...My abilities are gone. All I have is this pistol. Where am I?"],["avatar","Welcome back, Glass Shooter. Ten floors stand between you and the exit. Nobody has ever reached it."],["glass","Who are you?"],["avatar","The one who watches. There are fifty of you in the arena, and fifty more that were never released. I keep those down here. Come and find them."],["narr","FLOOR 1 · Escape the Glass Penitentiary."]];
-const INTRO={1:[["glass","Cameras on every corner. If they spot me, the whole floor comes down on me. Shoot them first."],["narr","Press E to open crates and cell doors. Guards carry cell keys. Destroy every camera to unlock the stairs."]],
+const INTRO={1:[["glass","Cameras on every corner. If they spot me, the whole floor comes down on me. Shoot them first."],["avatar","Cameras on every corner. I would hate for you to be seen, shooter."],["narr","Press E to open crates and cell doors. Guards carry cell keys. Destroy every camera to unlock the stairs."]],
 2:[["ninja","Another one for the Avatar's collection. I'll end you quietly.","Rogue Silent Ninja"],["glass","Something's wrong with his eyes. They glow red. He's not himself."]],
 3:[["glass","There are cells on this floor. If somebody is locked in there, I'm getting them out."]],
 4:[["seeker","You walk like prey. I see you from across the floor.","Rogue Long Seeker"]],
@@ -3676,6 +3676,9 @@ const INTRO={1:[["glass","Cameras on every corner. If they spot me, the whole fl
 const FREE={arctic:"Thank you. I was frozen in here for what felt like years. I'm with you.",medic:"I can patch us up as we go. Lead the way, shooter.",hook:"Aye, finally. Point me at the guards, I owe them a few hooks.",warp:"Time bends when you fight beside me. Let's go, shooter.",dual:"Two minds, one purpose. We follow you."};
 const HEAL={ninja:"The red haze is gone. Thank you. Take my Swift ability, I won't need it where I'm going.",seeker:"My aim is my own again. Take the Axe ability, you've earned it.",flame:"The fire in my head went out. Take Dual Pistols, shooter, and keep going.",builder:"The gears stopped grinding in my head. Take the Plane ability, the sky is yours.",sun:"The Warden's mask came off. I'm so sorry. Take the last two abilities, you'll need them for the Avatar."};
 const ENDING=[["narr","The roof. A cold wind. Above, a sky made of static."],["avatar","Impressive. You broke my jail and freed my collection."],["glass","It's over. We're getting out of the simulation."],["avatar","Out? This was only the first cage. There are nine more between you and me. Come and find me."],["narr","END OF CHAPTER 1 · THE GLASS PENITENTIARY. Chapter 2 is coming soon."]];
+const AVI={1:["Cameras on every corner. I would hate for you to be seen, shooter."],2:["That one used to be a ninja. Now he is mine. Quiet, isn't he?"],3:["Cell three. One of my favourite pets. Free her and I will take it personally."],4:["Halfway, you think? Do not flatter yourself. The deeper floors are where I keep my favourites."],5:["Another cell. Another captive. You collect my collection like a magpie."],6:["Flames are such a loyal servant. Do try not to burn."],7:["Three quarters of the way. I can hear your heartbeat from here."],8:["My builder never sleeps. Every gear in him is mine."],9:["One floor from my Warden. You will not like what is wearing his mask."],10:["The roof is mine. And so is the sky above it. Come and take it."]};
+const AVC={1:"One floor. Cute.",2:"My ninja fell quietly. I will pretend I am not impressed.",3:"The cell was a gift. Enjoy her while you can.",4:"Bold. Stupid, but bold.",5:"Fine. Take them. I have fifty more.",6:"The fire is out. Do you feel better?",7:"Seven floors. You are starting to be a problem.",8:"You broke my builder. I will build another.",9:"Only the Warden remains. He is my best."};
+const AVQ=["I am still watching, shooter.","You are further than most. That is not saying much.","Every step you take, I count.","Do you hear that? That is the simulation holding its breath.","Hurry. The floors do not stay open forever.","Careful. I made these walls."];
 const ALARMQ=["I see you.","Did you think I wouldn't notice?","Every camera is my eye.","Run, little shooter."];
 /* ---------- floors ---------- */
 const rng=seed=>{let s=seed>>>0;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296};
@@ -3728,7 +3731,7 @@ function avatarModel(){
  const aura=new THREE.Mesh(new THREE.SphereGeometry(1.15,16,12),new THREE.MeshBasicMaterial({color:0xff1a1a,transparent:true,opacity:0.2,blending:THREE.AdditiveBlending,depthWrite:false}));aura.position.y=1.0;m.g.add(aura);m.g.userData.aura=aura;m.g.userData.orb=orb;m.g.userData.halo=halo;
  m.g.userData.fl=fl;return m}
 const PR={};
-function portrait(ch){
+function portrait(ch){ch=({olo:"ninja",monarch:"gunner"})[ch]||ch;
  if(PR[ch])return PR[ch];
  try{
   const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(160,210);r.setClearColor(0,0);
@@ -3744,13 +3747,13 @@ let el=null;
 function ui(){
  if(el)return;
  const st=document.createElement("style");st.textContent=`#cpd{position:fixed;left:0;right:0;bottom:0;z-index:70;display:none;padding:0 4vw 3vh}#cpd .box{max-width:980px;margin:0 auto;display:flex;gap:16px;background:linear-gradient(#0b1424f2,#050a14f8);border:2px solid #3a5a86;border-radius:16px;padding:14px 18px;color:#fff;box-shadow:0 8px 40px #000}
-#cpd .pt{width:110px;min-width:110px;height:140px;background:#0a1220 center/cover;border-radius:10px;border:1px solid #2b4560}@keyframes cpav{from{box-shadow:0 0 6px #ff1a1a55}to{box-shadow:0 0 26px #ff1a1aee}}#cpd .nm{font:900 15px system-ui;letter-spacing:.14em;margin-bottom:6px}#cpd .tx{font:500 18px/1.45 system-ui;min-height:78px}#cpd .hint{color:#7f96b8;font-size:12px;text-align:right;letter-spacing:.1em}
+#cpd .box{animation:cpin .35s ease-out}@keyframes cpin{from{transform:translateY(46px);opacity:0}}#cpd .pt{width:110px;min-width:110px;height:140px;background:#0a1220 center/cover;border-radius:10px;border:1px solid #2b4560;animation:cpbob 2.4s ease-in-out infinite}@keyframes cpbob{50%{transform:translateY(-3px) scale(1.015)}}#cpd .pt.pop{animation:cppop .3s ease-out,cpbob 2.4s ease-in-out .3s infinite}@keyframes cppop{from{transform:scale(.88);filter:brightness(2)}}#cpd .pt.av{animation:cpav 1s infinite alternate,cpgl 2.6s infinite,cpbob 1.8s ease-in-out infinite;filter:saturate(1.3)}@keyframes cpgl{0%,90%,100%{transform:none;filter:none}92%{transform:translate(-4px,1px) skewX(5deg);filter:hue-rotate(60deg) contrast(1.5)}95%{transform:translate(4px,-2px) skewX(-4deg);filter:hue-rotate(-40deg) brightness(1.6)}}#cpd .box.av{border-color:#ff2a2a;box-shadow:0 8px 40px #000,0 0 30px #ff1a1a55}#cpd .box.av .nm{animation:cpnm .12s steps(2) 4}@keyframes cpnm{50%{opacity:.4;transform:translateX(2px)}}#cpfx{position:fixed;inset:0;z-index:69;pointer-events:none;opacity:0;background:radial-gradient(transparent 40%,#ff000088)}#cpfx.on{animation:cpfl .7s ease-out}@keyframes cpfl{0%{opacity:1}100%{opacity:0}}#cpav{position:fixed;left:18px;top:250px;z-index:31;display:none;width:min(430px,62vw);gap:12px;align-items:center;background:linear-gradient(90deg,#1a050af0,#0a0408d0);border-left:4px solid #ff2a2a;border-radius:10px;padding:8px 14px 8px 8px;color:#fff;font-family:system-ui;pointer-events:none;box-shadow:0 0 24px #ff1a1a55}#cpav.on{display:flex;animation:cpsl .45s ease-out}@keyframes cpsl{from{transform:translateX(-120%)}60%{transform:translateX(6px)}}#cpav i{width:56px;height:70px;min-width:56px;background:center/cover;border-radius:8px;border:1px solid #ff2a2a;animation:cpgl 1.6s infinite}#cpav b{display:block;color:#ff5a5a;font-size:11px;letter-spacing:.2em;margin-bottom:3px}#cpav span{font:600 15px/1.35 system-ui}#cpav.out{animation:cpout .4s forwards}@keyframes cpout{to{transform:translateX(-120%);opacity:0}}@keyframes cpav{from{box-shadow:0 0 6px #ff1a1a55}to{box-shadow:0 0 26px #ff1a1aee}}#cpd .nm{font:900 15px system-ui;letter-spacing:.14em;margin-bottom:6px}#cpd .tx{font:500 18px/1.45 system-ui;min-height:78px}#cpd .hint{color:#7f96b8;font-size:12px;text-align:right;letter-spacing:.1em}
 #cpd.cut{background:linear-gradient(#000c,#000e)}#cpd.cut:before{content:"";position:fixed;left:0;right:0;top:0;height:9vh;background:#000}
 #cpobj{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;font:800 13px system-ui;letter-spacing:.12em;color:#fff;background:#0009;border:1px solid #ffffff33;border-radius:10px;padding:6px 14px;display:none;pointer-events:none;text-align:center}#cpobj.al{border-color:#ff3030;color:#ff9a9a;animation:cpal 0.7s infinite alternate}@keyframes cpal{to{background:#5a0000aa}}
 #cpm{position:fixed;inset:0;z-index:65;display:none;background:radial-gradient(#0d1a2cf5,#02050af8);color:#fff;font-family:system-ui;overflow:auto}#cpm .in{max-width:1000px;margin:0 auto;padding:26px 20px}#cpm h1{letter-spacing:.2em;margin:0 0 4px}#cpm .chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:16px 0}
 #cpm .chn{border-radius:12px;padding:14px;border:2px solid;min-height:92px}#cpm .chn.lk{opacity:.45}#cpm .chn b{display:block;font-size:17px}#cpm button{background:#13263b;color:#fff;border:1px solid #2f5d86;border-radius:9px;padding:10px 16px;font:800 14px system-ui;cursor:pointer;margin:4px 6px 4px 0}#cpm button.go{background:#ff5a5a;border-color:#ff5a5a;color:#210606}
 #cpm .idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:10px}#cpm .ic{background:#0d1a2c;border:1px solid #1f3a58;border-radius:10px;padding:6px;text-align:center;font-size:12px}#cpm .ic i{display:block;height:92px;background:center/contain no-repeat;margin-bottom:4px}#cpm .ic.lk i{filter:brightness(0);opacity:.35}#cpm .ic.rd{border-color:#ff3030}`;document.head.appendChild(st);
- el=document.createElement("div");el.innerHTML='<div id="cpd"><div class="box"><div class="pt"></div><div style="flex:1"><div class="nm"></div><div class="tx"></div><div class="hint">click / Enter / E to continue</div></div></div></div><div id="cpobj"></div><div id="cpm"></div>';document.body.appendChild(el);
+ el=document.createElement("div");el.innerHTML='<div id="cpd"><div class="box"><div class="pt"></div><div style="flex:1"><div class="nm"></div><div class="tx"></div><div class="hint">click / Enter / E to continue</div></div></div></div><div id="cpobj"></div><div id="cpm"></div><div id="cpfx"></div><div id="cpav"><i></i><div><b>AVATAR OF THE WRATH</b><span></span></div></div>';document.body.appendChild(el);
  el.querySelector("#cpd").onclick=()=>dnext();
 }
 const cn=ch=>ch==="avatar"?"Avatar of the Wrath":ch==="narr"?"":(info(ch)||[0,ch])[1];
@@ -3759,12 +3762,23 @@ function dlg(lines,done,cut){
  ui();CG.pause=true;D={l:lines,i:0,done,cut:!!cut};try{releaseCursor()}catch(e){}
  const b=el.querySelector("#cpd");b.style.display="block";b.classList.toggle("cut",!!cut);drender()}
 function drender(){
- const [ch,tx,nm]=D.l[D.i],b=el.querySelector("#cpd"),pt=b.querySelector(".pt");
- b.querySelector(".nm").textContent=ch==="narr"?"":(nm||cn(ch)).toUpperCase();b.querySelector(".nm").style.color=ch==="avatar"?"#ff4a4a":"#8fd0ff";pt.style.animation=ch==="avatar"?"cpav 1s infinite alternate":"none";pt.style.borderColor=ch==="avatar"?"#ff2a2a":"#2b4560";
- b.querySelector(".tx").textContent=tx;pt.style.display=ch==="narr"?"none":"block";if(ch!=="narr")pt.style.backgroundImage=`url(${portrait(ch)})`}
+ const [ch,tx,nm]=D.l[D.i],b=el.querySelector("#cpd"),pt=b.querySelector(".pt"),te=b.querySelector(".tx"),av=ch==="avatar",d=D;
+ b.querySelector(".nm").textContent=ch==="narr"?"":(nm||cn(ch)).toUpperCase();b.querySelector(".nm").style.color=av?"#ff4a4a":"#8fd0ff";
+ b.querySelector(".box").classList.toggle("av",av);pt.className="pt"+(av?" av":"");pt.style.display=ch==="narr"?"none":"block";if(ch!=="narr"){pt.style.backgroundImage=`url(${portrait(ch)})`;if(!av){void pt.offsetWidth;pt.classList.add("pop")}}
+ if(av){const fx=el.querySelector("#cpfx");fx.classList.remove("on");void fx.offsetWidth;fx.classList.add("on");try{sound(70,0.35,"sawtooth",0.07)}catch(e){}}
+ clearInterval(d.iv);d.pos=0;te.textContent="";const step=av?1:2;
+ d.iv=setInterval(()=>{if(D!==d){clearInterval(d.iv);return}d.pos+=step;te.textContent=tx.slice(0,d.pos);if(d.pos%3===0&&d.pos<tx.length){try{sound(av?95:560,0.025,"square",0.012)}catch(e){}}if(d.pos>=tx.length){clearInterval(d.iv);d.iv=0}},22)}
 function dnext(){
- if(!D)return;D.i++;if(D.i>=D.l.length){const d=D.done;D=null;el.querySelector("#cpd").style.display="none";CG.pause=false;try{if(CG.on&&!state.paused)lock()}catch(e){}if(d)d();return}
+ if(!D)return;
+ if(D.iv){clearInterval(D.iv);D.iv=0;el.querySelector("#cpd .tx").textContent=D.l[D.i][1];return}
+ D.i++;if(D.i>=D.l.length){const d=D.done;D=null;el.querySelector("#cpd").style.display="none";CG.pause=false;try{if(CG.on&&!state.paused)lock()}catch(e){}if(d)d();return}
  drender()}
+let avT=0;
+function avSay(t,ms){
+ ui();const a=el.querySelector("#cpav");a.querySelector("span").textContent=t;a.querySelector("i").style.backgroundImage=`url(${portrait("avatar")})`;
+ a.classList.remove("out","on");void a.offsetWidth;a.classList.add("on");try{sound(80,0.3,"sawtooth",0.06)}catch(e){}
+ clearTimeout(avT);avT=setTimeout(()=>{a.classList.add("out");setTimeout(()=>a.classList.remove("on","out"),420)},ms||4300)}
+window.avSay=avSay;
 addEventListener("keydown",e=>{if(D&&(e.code==="Enter"||e.code==="Space"||e.code==="KeyE")){e.preventDefault();e.stopPropagation();dnext()}},true);
 const toast=(t,s,ms)=>{if(window.callout)callout(t+(s?" · "+s:""),false)};
 /* ---------- run state ---------- */
@@ -3787,6 +3801,13 @@ function buildFloor(){
  const hpMul=1+n*0.08;
  /* allies */
  CP.freed.slice(-3).forEach((ch,i)=>allyAdd(ch,i));
+ if(n>=1000){me.pos.set(map.start[0],0,map.start[1]);return buildC10(n)}
+ if(n>=900){me.pos.set(map.start[0],0,map.start[1]);return buildC9(n)}
+ if(n>=800){me.pos.set(map.start[0],0,map.start[1]);return buildC8(n)}
+ if(n>=700){me.pos.set(map.start[0],0,map.start[1]);return buildC7(n)}
+ if(n>=600){me.pos.set(map.start[0],0,map.start[1]);return buildC6(n)}
+ if(n>400){me.pos.set(map.start[0],0,map.start[1]);return buildC5(n)}
+ if(n>300){me.pos.set(map.start[0],0,map.start[1]);return buildC4(n)}
  if(n>200){me.pos.set(map.start[0],0,map.start[1]);return buildC3(n)}
  if(n>100){me.pos.set(map.start[0],0,map.start[1]);if(n===103){me.pos.set(0,0,32)}return buildC2(n)}
  /* guards, cameras, cell */
@@ -3810,9 +3831,10 @@ function buildFloor(){
  CG.av=null;
  ui();
  const seen=CP.intro?INTRO[n]:null;
- const lines=(n===1&&!CP.intro?OPEN.concat(INTRO[1]):INTRO[n])||[];
- CP.intro=true;save();
- if(lines.length)dlg(lines,null,n===1&&lines.length>3);
+ let lines=(n===1&&!CP.openSeen?OPEN.concat(INTRO[1]):INTRO[n])||[];
+ if(n>1&&AVI[n])lines=lines.concat(AVI[n].map(t=>["avatar",t]));
+ CP.intro=true;CP.openSeen=true;save();
+ if(lines.length)dlg(lines,null,n===1&&lines.length>4);
 }
 
 const C2={
@@ -3874,7 +3896,7 @@ const C3={
  s3e:[["glass","That's the last lift. The sky is right there."]],
  s4:[["glass","Sky Point. And a glider on the launch pad. Is the Avatar leaving me a way out?"],["avatar","I never leave a way out. Reach the pad. See how far you get."],["narr","Reach the launch pad at the far end. Then GLIDE: steer with the mouse (or A, D, W, S) and fly through the green rings. Missing a ring means hitting its red laser wall."]],
  s4e:[["glass","Strapped in. Here we go."],["narr","GLIDER · steer with the mouse. Pass through every ring. 3 hull points."]],
- end:[["glass","We're above everything. The cliffs are tiny down there."],["avatar","You climbed my mountain and flew through my lasers. A third cage broken. Seven more."],["glass","Where do we land?"],["avatar","Come and find out. The Verdant Vault is waiting."],["narr","END OF CHAPTER 3 · FROZEN CLIFFS. Chapter 4 is coming soon."]]};
+ end:[["glass","We're above everything. The cliffs are tiny down there."],["avatar","You climbed my mountain and flew through my lasers. A third cage broken. Seven more."],["glass","Where do we land?"],["avatar","Come and find out. Icicle Cave is next."],["narr","END OF CHAPTER 3 · FROZEN CLIFFS. Chapter 4 is coming soon."]]};
 const LT={201:"Frozen Foothills",202:"Ice Ledge",203:"Summit Fortress",204:"Sky Point"};
 function mkCliff(n,o){
  const R=rng(n*131+7),m=o.mirror?-1:1,boxes=[],cells=[],S=[-46*m,46],X=[-46*m,-46];
@@ -4001,18 +4023,750 @@ function c3Step(dt){
   if(st<4)dlg(C3["s"+st+"e"],()=>startFloor(200+st+1));
   else dlg(C3.s4e,()=>{CG.done=false;startFlight()},true)}}
 
+/* ---------- chapter 4: Icicle Cave ---------- */
+const BOW={n:"Frozen Bow",d:70,cd:0.55,sp:0.003,p:1,s:[380,0.14]};window.BOW4=BOW;
+const C4={
+ s1:[["narr","CHAPTER 4 · ICICLE CAVE. Beyond the cliffs lies a forest buried in snow. Somewhere under it, a cave of ice."],["glass","Another long walk. Every pine is hiding something."],["avatar","Beneath those trees sleeps the first frost: a bow carved from it. I would take it, if I were you. Everything has a price."],["narr","Cross the snowy woods and reach the cave mouth. Raiders patrol between the trees."]],
+ s1e:[["glass","The cave mouth. Cold air breathes out of it like a held breath."]],
+ s2:[["narr","THE ICICLE MAZE. A huge maze of ice, full of guards and falling icicles. The Frozen Bow rests at the far end."],["glass","Icicles overhead. Watch for the cyan rings on the floor."],["narr","Find the Frozen Bow at the far corner of the maze (press E at the pedestal). Icicles fall where the cyan rings appear."]],
+ bow:[["narr","FROZEN BOW ACQUIRED. Your weapon is now the Frozen Bow."],["glass","It's so cold it burns. I can feel it hum."],["avatar","Thank you for carrying it out of its tomb. The bow was the lock on my cage."],["narr","The floor cracks open. LAVA is rising. RUN! Turn around and shoot the Avatar to stun him and slow the lava."]],
+ s3:[["avatar","Run, little shooter! The cave is mine now."],["narr","Escape the cave. The lava follows you. Turn around and shoot the Avatar with the Frozen Bow to stun him."]],
+ s3e:[["glass","Daylight! I'm out."],["narr","Something huge is climbing out of the lava behind you. A MOLTEN ROCK."]],
+ s4:[["avatar","I made him from the cave's own heart. Molten Rock, finish them."],["narr","BOSS · MOLTEN ROCK. Its shell is almost immune to ordinary weapons. Use the Frozen Bow. Watch for the warning rings on the ground."]],
+ s4e:[["glass","It's cooling... cracking apart. The shell is breaking."],["avatar","Enough. If I can't have the frozen heart, no one will have the cave."],["narr","THE CAVE IS FLOODING WITH LAVA. Run for the open snow!"]],
+ end:[["avatar","The cave is gone. A fine start, shooter. Follow the flood. It leads down to my foundry."],["glass","Down? Where does it lead?"],["avatar","To the Sunken Foundry. Chapter five."],["narr","END OF CHAPTER 4 · ICICLE CAVE. Chapter 5 · Sunken Foundry is next."]]};
+const LT4={301:"Snowy Woods",302:"Icicle Maze",303:"Lava Escape",304:"Cave Mouth"};
+function pineDeco(){for(const b of map.boxes)if(b[4]===9){const g=new THREE.Group(),gm=mat(0x1f5a36),sm=new THREE.MeshBasicMaterial({color:0xffffff});
+ for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(2.7-k*0.7,3.2,7),k%2?sm:gm);c.position.y=5+k*2.2;g.add(c)}
+ g.position.set(b[0],0,b[1]);world.add(g)}}
+function mkSnowWoods(n){
+ const R=rng(n*77+5),boxes=[],J=72,S=n===301?[-60,60]:[0,40],X=n===301?[60,-60]:[0,-40];
+ const cnt=n===301?150:40;
+ for(let i=0;i<cnt;i++){const x=(R()*2-1)*(J-3),z=(R()*2-1)*(J-3);if(n===304&&(Math.abs(x)>40||Math.abs(z)>40))continue;if(Math.hypot(x-S[0],z-S[1])<14||Math.hypot(x-X[0],z-X[1])<14)continue;boxes.push(i%4?[x,z,1.7,1.7,9]:[x,z,3.2,3.2,1.3])}
+ const H=n===301?J:46;
+ return Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:n,name:LT4[n],desc:"Chapter 4",sky:0xcfe4f2,floor:0xeef6fb,wall:0x4a3a2c,cover:0xc4dcea,half:H,spawn:H-4,noMirror:true,boxes,bars:[],ramps:[],ice:[],caps:[],zones:[[LT4[n],-H,-H,H*2,H*2,0xdcecf6]],cellsAt:[],start:S,exit:X})}
+function mkMaze(){
+ const N=11,C=14,H=N*C/2,R=rng(4242),boxes=[],cx=i=>-H+C/2+C*i;
+ const vis=[...Array(N)].map(()=>Array(N).fill(0)),openH={},openV={};// openH[i,j]: passage between (i,j),(i,j+1); openV: (i,j),(i+1,j)
+ const st=[[0,0]];vis[0][0]=1;
+ while(st.length){const[i,j]=st[st.length-1],nb=[];if(i>0&&!vis[i-1][j])nb.push([i-1,j,"V",i-1,j]);if(i<N-1&&!vis[i+1][j])nb.push([i+1,j,"V",i,j]);if(j>0&&!vis[i][j-1])nb.push([i,j-1,"H",i,j-1]);if(j<N-1&&!vis[i][j+1])nb.push([i,j+1,"H",i,j]);
+  if(!nb.length){st.pop();continue}const q=nb[Math.floor(R()*nb.length)];vis[q[0]][q[1]]=1;(q[2]==="V"?openV:openH)[q[3]+","+q[4]]=1;st.push([q[0],q[1]])}
+ for(let k=0;k<N*N*0.35;k++){const i=Math.floor(R()*(N-1)),j=Math.floor(R()*(N-1));if(R()<0.5)openV[i+","+j]=1;else openH[i+","+j]=1}
+ for(let i=0;i<N;i++)for(let j=0;j<N-1;j++)if(!openH[i+","+j])boxes.push([cx(i),-H+C*(j+1),C+1.6,1.6,6]);
+ for(let i=0;i<N-1;i++)for(let j=0;j<N;j++)if(!openV[i+","+j])boxes.push([-H+C*(i+1),cx(j),1.6,C+1.6,6]);
+ const S=[cx(0),cx(N-1)],X=[cx(N-1),cx(0)];
+ return Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:302,name:"Icicle Maze",desc:"Chapter 4",sky:0x0b1a2e,floor:0x5f8fb0,wall:0x3fb4e6,cover:0x7fd0f0,half:H,spawn:H-4,noMirror:true,boxes,bars:[],ramps:[],ice:[],caps:[],zones:[["Icicle Maze",-H,-H,H*2,H*2,0x1a4a6a]],cellsAt:[],start:[S[0]-3,S[1]+3],exit:[S[0]+60,S[1]-60],bowAt:[X[0],X[1]]})}
+function mkLavaRun(){
+ const H=100,R=rng(909),boxes=[[-19,0,2,200,6],[19,0,2,200,6]];
+ for(let k=0;k<6;k++){const z=66-k*28,left=k%2===0;boxes.push(left?[-7,z,22,2,6]:[7,z,22,2,6])}
+ for(let i=0;i<18;i++){const z=90-i*10+(R()-0.5)*4,x=(R()*2-1)*13;boxes.push([x,z,2.4,2.4,1.3])}
+ return Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:303,name:"Lava Escape",desc:"Chapter 4",sky:0x1a0a08,floor:0x6f90a8,wall:0x3a8fc4,cover:0x7fd0f0,half:H,spawn:H-4,noMirror:true,boxes,bars:[],ramps:[],ice:[],caps:[],zones:[["Lava Escape",-H,-H,H*2,H*2,0x3a1810]],cellsAt:[],start:[0,88],exit:[0,-92]})}
+MAPS.push(mkSnowWoods(301),mkMaze(),mkLavaRun(),mkSnowWoods(304));
+function mkIcicles(){
+ const R=rng(31),im=new THREE.MeshBasicMaterial({color:0xbff4ff});
+ for(const b of map.boxes)if(b[4]===6&&R()<0.5){const w=Math.max(b[2],b[3]),k=2+Math.floor(R()*2);for(let i=0;i<k;i++){const t=(R()-0.5)*w*0.8,len=1.2+R()*2.2,c=new THREE.Mesh(new THREE.ConeGeometry(0.28,len,5),im);c.rotation.x=Math.PI;
+  c.position.set(b[0]+(b[2]>b[3]?t:(R()-0.5)*0.8),6-len/2,b[1]+(b[2]>b[3]?(R()-0.5)*0.8:t));world.add(c)}}
+ for(let i=0;i<60;i++){const p=openSpot(0,false),h=0.8+R()*1.8,c=new THREE.Mesh(new THREE.ConeGeometry(0.4,h,5),new THREE.MeshBasicMaterial({color:0x9fe6ff}));c.position.set(p.x,h/2,p.z);world.add(c)}}
+function mkLavaMesh(z0,len,w){const m=new THREE.Mesh(new THREE.BoxGeometry(w,1.6,1),new THREE.MeshBasicMaterial({color:0xff5a10}));m.position.set(0,0.4,z0);m.scale.z=len;world.add(m);return m}
+function bossBar(){
+ let el=document.getElementById("c4bb");
+ if(!el){el=document.createElement("div");el.id="c4bb";el.style.cssText="position:fixed;top:150px;left:50%;transform:translateX(-50%);width:min(520px,70vw);z-index:12;display:none;pointer-events:none;font:800 13px Inter,system-ui,sans-serif;color:#fff;text-align:center;letter-spacing:.14em";el.innerHTML='<div id="c4bn" style="text-shadow:0 2px 6px #000;margin-bottom:4px"></div><div style="height:16px;border:2px solid #fff;border-radius:9px;background:#1a0d08;overflow:hidden;box-shadow:0 0 14px #ff5a1099"><div id="c4bf" style="height:100%;width:100%;background:linear-gradient(90deg,#ff3a10,#ffb030)"></div></div>';document.body.appendChild(el)}
+ const b=CG.boss,show=CG.on&&b&&b.alive&&!CG.pause;
+ el.style.display=show?"block":"none";
+ if(show){document.getElementById("c4bn").textContent=b.name.toUpperCase();document.getElementById("c4bf").style.width=Math.max(0,b.hp/b.maxHp*100)+"%"}}
+function buildC4(n){
+ const st=n-300,X=map.exit;
+ CG.exit=mkRing(X,0xff3030);CG.exitOpen=false;CG.hz=[];CG.bow=null;CG.bowTaken=false;CG.lava=null;CG.fl=null;CG.stun=0;CG.stunN=0;CG.avA=null;CG.boss=null;
+ if(st<=2&&CP.weapon==="bow")CP.weapon=CP.prevW||"pistol";
+ if(st>=3)CP.weapon="bow";
+ if(st===1){pineDeco();hunters(9,1.9,40);CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80)}
+ if(st===2){mkIcicles();for(let i=0;i<16;i++){const g=mkGuard(["gunner","ninja","seeker","gunner"][i%4],2.1,false);g.hunt=24}
+  const[b0,b1]=map.bowAt,ped=boxMesh(1.6,1,1.6,mat(0x7fb8d8),b0,0.5,b1,world),bw=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.1,6,20,Math.PI),new THREE.MeshBasicMaterial({color:0x9fefff}));bw.position.set(b0,1.9,b1);bw.rotation.z=Math.PI/2;world.add(bw);CG.bow={x:b0,z:b1,m:bw,ped};
+  CG.exit.visible=false;CG.exit.position.set(9999,6,9999)}
+ if(st===3){CG.lz=104;CG.lv=0;CG.lava=mkLavaMesh(104,10,200);CG.lava.scale.z=40;CG.lava.position.z=104+20;CG.av=avatarModel();CG.av.g.scale.setScalar(2.2);world.add(CG.av.g);CG.avT=2.5;CG.rise=0;
+  const hp=[[-8,40],[8,0],[-6,-35],[6,-65]];for(const q of hp){const g=mkGuard("gunner",1.8,false);g.hunt=30;g.pos.set(q[0],0,q[1])}}
+ if(st===4){pineDeco();const f=makeFighter(1,0,"flame");spawn(f);f.boss=true;f.molten=true;f.name="Molten Rock";f.maxHp=2600;f.hp=2600;f.pos.set(0,0,-24);f.yaw=0;fighters.push(f);CG.boss=f;
+  f.m.g.scale.setScalar(1.55);f.m.g.traverse(o=>{if(o.material&&o.material.color){o.material=o.material.clone();o.material.color.setHex(0x3a2216);if(o.material.emissive)o.material.emissive.setHex(0xff3a08)}});CG.bt=5;CG.bp=8;CG.exit.visible=false}
+ ui();
+ CP.c4.seen=CP.c4.seen||{};const first=!CP.c4.seen[st];CP.c4.seen[st]=true;CP.c4.intro=true;save();
+ dlg(first?C4["s"+st]:[["narr","ICICLE CAVE · "+LT4[n]]],null,st===1&&first)}
+function takeBow(){CG.bowTaken=true;CP.prevW=CP.weapon==="bow"?"pistol":CP.weapon;CP.weapon="bow";world.remove(CG.bow.m);save();dlg(C4.bow,()=>startFloor(303),true)}
+function hazard(p,t,r,dmg,col,name){ringFx(p,col,r,t);CG.hz.push({p,t,r,dmg,col,name})}
+function hazTick(dt){
+ for(const h of CG.hz.slice()){h.t-=dt;if(h.t<=0){CG.hz.splice(CG.hz.indexOf(h),1);ringFx(h.p,0xffffff,h.r*1.1,0.3);sound(90,0.4,"sawtooth",0.12,h.p);shards(h.p.clone().setY(1),10);if(me.alive&&Math.hypot(me.pos.x-h.p.x,me.pos.z-h.p.z)<h.r)damage(me,h.dmg,null,h.name)}}}
+function stunTry(){
+ if(CG.n!==303||!CG.av||CG.stun>0||!me.alive)return;
+ const e=eye(me),cp=Math.cos(me.pitch),fx=-Math.sin(me.yaw)*cp,fy=Math.sin(me.pitch),fz=-Math.cos(me.yaw)*cp;
+ const tx=CG.av.g.position.x-e.x,ty=CG.av.g.position.y+3-e.y,tz=CG.av.g.position.z-e.z,d=Math.hypot(tx,ty,tz);
+ if(d<75&&(fx*tx+fy*ty+fz*tz)/d>0.975){CG.stun=2.8;CG.stunN++;CG.lz+=7;callout("AVATAR STUNNED · lava slowed",true);sound(900,0.2,"square",0.12,me.pos);ringFx(CG.av.g.position.clone().setY(0.5),0x9fefff,6,0.6)}}
+function c4Step(dt){
+ const st=CG.n-300,X=map.exit;
+ if(CG.fl){const F=CG.fl;F.z+=14*dt;F.m.position.z=(F.z-100)/2-0;F.m.scale.z=F.z+100;F.m.position.z=-100+(F.z+100)/2;me.hp=me.maxHp;
+  if(!F.done&&me.pos.z<F.z+3){F.done=true;dlg(C4.end,()=>{CP.c4.done=true;CP.c4.st=1;CP.weapon="bow";save();CG.on=false;CG.fl=null;toMenu();setTimeout(openMenu,300)},true)}return}
+ if(st===2){
+  CG.t4=(CG.t4||0)-dt;if(CG.t4<=0&&me.alive){CG.t4=2.2;const a=Math.random()*6.28,d=Math.random()*4;hazard(new THREE.Vector3(me.pos.x+Math.cos(a)*d,0,me.pos.z+Math.sin(a)*d),1.1,1.7,20,0x9fefff,"Icicle")}
+  hazTick(dt);
+  if(CG.bow&&!CG.bowTaken){CG.bow.m.position.y=1.9+Math.sin(CG.t*2)*0.15;CG.bow.m.rotation.y+=dt}return}
+ if(st===3&&!CG.done){
+  CG.rise=Math.min(1,CG.rise+dt/3);
+  if(CG.stun>0){CG.stun-=dt}else CG.lv=Math.min(4.7,3.0+0.03*CG.t);
+  CG.lz-=(CG.stun>0?0:CG.lv)*dt;
+  CG.lava.scale.z=Math.max(1,CG.lz+110);CG.lava.position.z=CG.lz+(CG.lz+110)/2*0+((CG.lz+110)/2)*1;CG.lava.position.z=-110+(CG.lz+110)/2+0.0;CG.lava.position.z=CG.lz+(110-CG.lz)/2;CG.lava.scale.z=110-CG.lz;
+  CG.lava.position.y=0.4+Math.sin(CG.t*3)*0.12;CG.lava.material.color.setHex(Math.floor(CG.t*6)%2?0xff5a10:0xff7a20);
+  const av=CG.av.g,az=Math.max(CG.lz-12,me.pos.z+11),ax=me.pos.x*0.7+Math.sin(CG.t*0.8)*5;
+  av.position.set(ax,3.5+Math.sin(CG.t*1.6)*0.8+(1-CG.rise)*-8,az);av.rotation.y=Math.atan2(me.pos.x-ax,me.pos.z-az)+Math.PI;
+  CG.avT-=dt;if(CG.avT<=0&&CG.stun<=0&&me.alive){CG.avT=3.2;hazard(new THREE.Vector3(me.pos.x,0,me.pos.z),0.95,3,28,0xff5a20,"Avatar Fire")}
+  hazTick(dt);
+  if(me.alive&&me.pos.z>CG.lz-0.4){damage(me,9999,null,"Lava")}
+  if(me.alive&&Math.hypot(me.pos.x-X[0],me.pos.z-X[1])<3){CG.done=true;me.hp=me.maxHp;dlg(C4.s3e,()=>startFloor(304),true)}
+  return}
+ if(st===4){
+  const b=CG.boss;
+  if(b&&b.alive&&!CG.done){
+   const rage=b.hp<b.maxHp*0.4?0.6:1;
+   CG.bt-=dt;if(CG.bt<=0){CG.bt=7*rage;hazard(b.pos.clone().setY(0),1.2,10,35,0xff4010,"Molten Slam")}
+   CG.bp-=dt;if(CG.bp<=0&&me.alive){CG.bp=10*rage;for(let i=0;i<3;i++){const a=Math.random()*6.28,d=2+Math.random()*7;hazard(new THREE.Vector3(me.pos.x+Math.cos(a)*d,0,me.pos.z+Math.sin(a)*d),1.3,3.2,30,0xff8a20,"Lava Pool")}}
+   hazTick(dt);
+  }else if(b&&!b.alive&&!CG.done){CG.done=true;CG.hz=[];dlg(C4.s4e,()=>{me.hp=me.maxHp;CG.fl={z:-46,m:mkLavaMesh(-100,1,200),done:false};CG.fl.m.position.y=0.4},true)}
+  return}
+ if(st===1&&CG.exitOpen&&me.alive&&!CG.done&&Math.hypot(me.pos.x-X[0],me.pos.z-X[1])<2.6){CG.done=true;dlg(C4.s1e,()=>startFloor(302))}}
+
+/* ---------- chapter 5: Sunken Foundry ---------- */
+const C5={
+ s1:[["narr","CHAPTER 5 · SUNKEN FOUNDRY. The flood carried you out of the cave on a splintered raft. Black water in every direction."],["glass","This raft is held together by hope. Whatever the flood grabbed is out there with us."],["avatar","Sink or swim, shooter. My soldiers are in the water. They are very good at jumping."],["narr","SURVIVE 5 MINUTES. Patch the leaks with E (stand close to the glowing red patch). Beat the soldiers that jump aboard. Step off the raft and you drown. If the raft integrity reaches zero it sinks."]],
+ s1e:[["narr","The raft groans. Ahead, a roar and a wall of white mist: a waterfall."],["glass","A waterfall! We have to get off this raft before it goes over."],["avatar","Cameras on every ledge, shooter. I see everything you do. Run, if you want to."]],
+ s2:[["narr","WATERFALL LEDGES. Stone ledges wind along the cliff. Cameras watch every turn."],["narr","Destroy all 5 cameras to open the secret door behind the waterfall. Stay on the stone: fall into the water and you die. Cameras that see you call the Wrath's soldiers."]],
+ s2e:[["glass","Every camera is down. The door behind the waterfall is open!"],["avatar","Sloppy. My soldiers have your trail. They are coming."]],
+ s3:[["narr","RUN. The Wrath's soldiers are on the ledges behind you. Reach the door behind the waterfall before they catch you. Stay on the stone. The water kills."]],
+ end:[["glass","Through the waterfall! There is a door in the rock."],["avatar","You are a stubborn thing. A fifth cage broken, a fifth chain cut."],["glass","How many more?"],["avatar","Five. And then you meet me. The Infiltration Zone awaits."],["narr","END OF CHAPTER 5 · SUNKEN FOUNDRY. Chapter 6 · Infiltration Zone is next."]]};
+const LT5={501:"Flooded Raft",502:"Waterfall Ledges",503:"Waterfall Escape"};
+const PTH={502:[[0,60],[0,42],[-32,42],[-32,18],[26,18],[26,-8],[-22,-8],[-22,-34],[12,-34],[12,-56]],503:[[0,60],[24,60],[24,36],[-20,36],[-20,10],[18,10],[18,-20],[-26,-20],[-26,-44],[0,-44],[0,-58]]};
+function platRects(pts,w){const r=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];r.push([(a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(a[0]-b[0])+w,Math.abs(a[1]-b[1])+w])}return r}
+function mkWater(n){
+ const H=n===501?46:70,pts=PTH[n];
+ return Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:n,name:LT5[n],desc:"Chapter 5",sky:0x06202c,floor:0x1d5f8a,wall:0x2c3e4c,cover:0x5a6a78,half:H,spawn:H-4,noMirror:true,boxes:[],bars:[],ramps:[],ice:[],caps:[],zones:[[LT5[n],-H,-H,H*2,H*2,0x0e3a54]],cellsAt:[],start:pts?pts[0]:[0,30],exit:pts?pts[pts.length-1]:[0,-90],plat:pts?platRects(pts,6):null,path:pts||null})}
+MAPS.push(mkWater(501),mkWater(502),mkWater(503));
+function onPlat(p){for(const r of map.plat)if(Math.abs(p.x-r[0])<=r[2]/2+0.15&&Math.abs(p.z-r[1])<=r[3]/2+0.15)return true;return false}
+function progress(p){const P=map.path;let best=1e9,bs=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz;let t=((p.x-a[0])*dx+(p.z-a[1])*dz)/l;t=Math.max(0,Math.min(1,t));const d=Math.hypot(p.x-(a[0]+dx*t),p.z-(a[1]+dz*t));if(d<best){best=d;bs=i+t}}return bs}
+function solTarget(f){const sf=progress(f.pos),sm=progress(me.pos),P=map.path;if(Math.abs(sm-sf)<0.5)return me.pos;const k=sm>sf?Math.min(P.length-1,Math.floor(sf)+1):Math.max(0,Math.ceil(sf)-1);return new V3(P[k][0],0,P[k][1])}
+function waterfall(x,z,w,h){
+ const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xc8ecff,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false});
+ const back=new THREE.Mesh(new THREE.BoxGeometry(w,h,1.2),m);back.position.set(0,h/2,0);g.add(back);
+ const strips=[];for(let i=0;i<14;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(0.5,6,0.3),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.8}));s.position.set(-w/2+(i+0.5)*w/14,Math.random()*h,0.9);g.add(s);strips.push(s)}
+ const foam=new THREE.Mesh(new THREE.CylinderGeometry(w*0.55,w*0.62,1.4,18),new THREE.MeshBasicMaterial({color:0xe8f8ff,transparent:true,opacity:0.7}));foam.position.set(0,0.5,2.5);foam.scale.z=0.35;g.add(foam);
+ g.position.set(x,0,z);world.add(g);CG.wf={g,strips,h,foam}}
+function buildC5(n){
+ const st=n-500,X=map.exit;
+ CG.alarm5=false;CG.late=0;CG.exit=mkRing(X,0xff3030);CG.exitOpen=false;CG.holes=[];CG.jumpers=[];CG.wf=null;CG.wave=null;CG.soldT=6;CG.cams=[];CG.raftObj=null;CG.drown=0;
+ if(st===1){
+  const R=10,wood=mat(0x7a5230),dark=mat(0x14232c);CG.R=R;CG.raft=100;CG.rt=0;CG.nextHole=12;CG.nextWave=5;CG.planks=[];
+  for(let i=0;i<10;i++){const x=-R+1+i*2,p=boxMesh(1.9,0.12,R*2,wood,x,0.05,0,world);CG.planks.push({m:p,x,hole:null})}
+  boxMesh(R*2+1,0.08,0.6,mat(0x5a3a20),0,0.1,R,world);boxMesh(R*2+1,0.08,0.6,mat(0x5a3a20),0,0.1,-R,world);
+  for(let k=0;k<4;k++){const px=k<2?-R:R,pz=k%2?-R:R;boxMesh(0.4,1.4,0.4,mat(0x4a3018),px,0.7,pz,world)}
+  CG.exit.visible=false;CG.exit.position.set(9999,6,9999);CG.dk=dark;
+  me.pos.set(0,0,0);
+  const R2=rng(5);for(let i=0;i<24;i++){const a=R2()*6.28,d=24+R2()*18,h=3+R2()*9,c=new THREE.Mesh(new THREE.ConeGeometry(1.6+R2()*2,h,6),mat(0x3a4a58));c.position.set(Math.cos(a)*d,h/2-1,Math.sin(a)*d);world.add(c)}
+ }else{
+  for(const r of map.plat)boxMesh(r[2],0.06,r[3],mat(st===2?0x8a9aa6:0x7a8a96),r[0],0.02,r[1],world);
+  waterfall(X[0],X[1]-8,26,40);CG.exit.visible=false;
+  if(st===2){const cp=[[9,46],[-40,28],[9,12],[34,2],[-30,-20]];for(const p of cp){mkCam({x:p[0],z:p[1]});}
+   CG.exit.visible=true;
+  }else{CG.exitOpen=true;CG.exit.visible=true;CG.exit.material.color.setHex(0x40ff80)}
+ }
+ ui();
+ CP.c5.seen=CP.c5.seen||{};const first=!CP.c5.seen[st];CP.c5.seen[st]=true;CP.c5.intro=true;save();
+ dlg(first?C5["s"+st]:[["narr","SUNKEN FOUNDRY · "+LT5[n]]],null,st===1&&first)}
+function jumpIn(){
+ const t=CG.rt,types=["gunner","ninja","seeker","gunner","ninja"],g=mkGuard(types[Math.floor(Math.random()*types.length)],1.5+t/220,false),R=CG.R;
+ g.hunt=999;const a=Math.random()*6.28,from=new V3(Math.cos(a)*(R+16),-1.5,Math.sin(a)*(R+16));
+ let to;for(let k=0;k<10;k++){to=new V3((Math.random()*2-1)*(R-2),0,(Math.random()*2-1)*(R-2));if(Math.hypot(to.x-me.pos.x,to.z-me.pos.z)>4)break}
+ g.pos.copy(from);g.jump={t:0,dur:1.0+Math.random()*0.4,from,to};CG.jumpers.push(g)}
+function repair(){
+ if(CG.n!==501||!CG.holes.length)return false;
+ let best=null,bd=3.4;for(const h of CG.holes){const d=Math.hypot(me.pos.x-h.x,me.pos.z-h.z);if(d<bd){bd=d;best=h}}
+ if(!best)return false;
+ CG.holes.splice(CG.holes.indexOf(best),1);world.remove(best.mk);world.remove(best.dk);const pl=CG.planks[best.i];pl.hole=null;pl.m.visible=true;
+ CG.raft=Math.min(100,CG.raft+12);callout("PLANK REPAIRED",false);sound(300,0.2,"square",0.08,me.pos);shards(new V3(best.x,0.5,best.z),8);return true}
+function c5Step(dt){
+ const st=CG.n-500,X=map.exit;
+ if(st===1){
+  if(CG.done)return;
+  CG.rt+=dt;
+  CG.raft=Math.min(100,CG.raft-CG.holes.length*1.7*dt+(CG.holes.length?0:0.5*dt));
+  CG.nextHole-=dt;if(CG.nextHole<=0&&CG.holes.length<4){CG.nextHole=Math.max(7,16-CG.rt/40);const free=CG.planks.map((p,i)=>i).filter(i=>!CG.planks[i].hole),i=free[Math.floor(Math.random()*free.length)],p=CG.planks[i],z=(Math.random()*2-1)*(CG.R-3);
+   p.m.visible=false;const dk=boxMesh(1.9,0.1,CG.R*2,CG.dk,p.x,0.03,0,world),mk=boxMesh(1.4,0.15,1.4,new THREE.MeshBasicMaterial({color:0xff3030}),p.x,0.2,z,world);const h={i,x:p.x,z,mk,dk};p.hole=h;CG.holes.push(h);callout("LEAK · repair the glowing patch (E)",true);sound(140,0.3,"sawtooth",0.1,me.pos)}
+  for(const h of CG.holes)h.mk.position.y=0.2+Math.abs(Math.sin(CG.t*5))*0.25;
+  CG.nextWave-=dt;const alive=fighters.filter(f=>f.guard&&f.alive).length;
+  if(CG.nextWave<=0){CG.nextWave=Math.max(4,10-CG.rt/45);const k=Math.min(4,1+Math.floor(CG.rt/90));for(let i=0;i<k&&alive+i<9;i++)jumpIn()}
+  for(const g of CG.jumpers.slice()){if(!g.alive){CG.jumpers.splice(CG.jumpers.indexOf(g),1);continue}const j=g.jump;if(!j){CG.jumpers.splice(CG.jumpers.indexOf(g),1);continue}
+   j.t+=dt;const u=Math.min(1,j.t/j.dur);g.pos.set(j.from.x+(j.to.x-j.from.x)*u,Math.sin(u*Math.PI)*4.5+j.from.y*(1-u),j.from.z+(j.to.z-j.from.z)*u);g.vel.set(0,0,0);
+   if(u>=1){g.jump=null;g.pos.copy(j.to);ringFx(j.to.clone(),0x9fdfff,2.5,0.4);sound(120,0.2,"square",0.08,j.to)}}
+  if(me.alive){if(Math.abs(me.pos.x)>CG.R+0.3||Math.abs(me.pos.z)>CG.R+0.3){ringFx(me.pos.clone(),0x9fdfff,3,0.6);damage(me,9999,null,"Drowned")}
+   if(CG.raft<=0){callout("THE RAFT SANK",true);damage(me,9999,null,"Raft Sank")}}
+  if(CG.rt>=300){CG.done=true;for(const f of fighters)if(f.guard&&f.alive)damage(f,99999,me,"Retreat");me.hp=me.maxHp;dlg(C5.s1e,()=>startFloor(502),true)}
+  return}
+ // stages 2 and 3
+ if(CG.wf){const w=CG.wf;for(const s of w.strips){s.position.y-=16*dt;if(s.position.y<0)s.position.y+=w.h}w.foam.scale.x=1+Math.sin(CG.t*6)*0.04}
+ if(me.alive&&me.pos.y<0.45&&!onPlat(me.pos)){CG.drown+=dt;if(CG.drown>0.25){ringFx(me.pos.clone(),0x9fdfff,3,0.6);callout("YOU FELL IN THE WATER",true);damage(me,9999,null,"Drowned")}}else CG.drown=0;
+ for(const f of fighters)if(f.guard&&f.alive&&f.pos.y<0.45&&!onPlat(f.pos)){f.dr=(f.dr||0)+dt;if(f.dr>0.8){ringFx(f.pos.clone(),0x9fdfff,2,0.5);damage(f,99999,null,"Drowned")}}else if(f.guard)f.dr=0;
+ if(st===2){
+  camTick5(dt);
+  const open=CG.cams.every(c=>!c.f.alive);
+  if(open&&!CG.exitOpen){CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80);say23("DOOR OPEN","Reach the waterfall door")}
+  if(CG.alarm5){CG.soldT-=dt;if(CG.soldT<=0){CG.soldT=9;sold(2)}}
+  else{CG.late=(CG.late||0)+dt;if(CG.late>75&&!CG.alarm5){CG.alarm5=true;avSay("My soldiers found your trail, shooter.");sold(3)}}
+ }else{
+  CG.soldT-=dt;if(CG.soldT<=0){CG.soldT=Math.max(3.5,6-CG.t/60);if(fighters.filter(f=>f.guard&&f.alive).length<8)sold(1)}
+ }
+ if(CG.exitOpen&&me.alive&&!CG.done&&Math.hypot(me.pos.x-X[0],me.pos.z-X[1])<3){
+  CG.done=true;me.hp=me.maxHp;
+  if(st===2)dlg(C5.s2e,()=>startFloor(503),true);
+  else dlg(C5.end,()=>{CP.c5.done=true;CP.c5.st=1;save();CG.on=false;toMenu();setTimeout(openMenu,300)},true)}}
+function sold(k){const P=map.path;for(let i=0;i<k;i++){const g=mkGuard(["gunner","ninja","seeker"][i%3],1.9,false);g.sol=true;g.hunt=999;let sm=progress(me.pos),idx=Math.max(0,Math.floor(sm)-2-i);if(map.camp===503)idx=0;const q=P[idx];g.pos.set(q[0]+(Math.random()-0.5)*2,0,q[1]+(Math.random()-0.5)*2)}}
+function camTick5(dt){
+ let seen=false;
+ for(const c of CG.cams){
+  if(!c.f.alive){if(c.g.parent)world.remove(c.g);continue}
+  c.f.pos.copy(c.f.home);c.f.vel.set(0,0,0);
+  const yaw=c.base+Math.sin(CG.t*0.7+c.ph)*0.9;c.holder.rotation.y=yaw;
+  if(me.alive){const dx=me.pos.x-c.f.pos.x,dz=me.pos.z-c.f.pos.z,d=Math.hypot(dx,dz);
+   if(d<24){const ang=Math.atan2(-dx,-dz);const da=Math.atan2(Math.sin(ang-yaw),Math.cos(ang-yaw));if(Math.abs(da)<0.5){const a=c.f.pos.clone().setY(1.75);if(clearLine(a,eye(me)))seen=true}}}}
+ if(seen)CG.seeT+=dt;else CG.seeT=Math.max(0,CG.seeT-dt*0.5);
+ if(CG.seeT>0.9&&!CG.alarm5){CG.alarm5=true;CG.soldT=0;callout("ALARM · SOLDIERS INCOMING",true);avSay("There you are.");sound(120,0.8,"sawtooth",0.12);sold(3)}}
+
+/* ---------- chapter 6: Infiltration Zone ---------- */
+const C6={
+ s1:[["narr","CHAPTER 6 · INFILTRATION ZONE. Somewhere under this jungle is the Wrath's hidden base. It has to be close."],["glass","No alarms, no fights. If I can get inside without being heard, I might actually find out what he is planning."],["narr","STEALTH. Walking is quiet, sprinting is loud, gunfire is very loud, and crouching is silent. Guards who hear you will hunt you. Find the hidden hatch (the HUD tells you if you are getting warmer)."]],
+ s1e:[["narr","A trapdoor hides under the vines. A faint hum rises from below."],["glass","Found it. Quietly now."]],
+ s2:[["narr","SUBLEVEL 1. The base smells of metal and cold air. The guards here are not the best."],["narr","Reach the stairs down. Loot crates (E) and free prisoners (key from the key guard). Stay quiet."]],
+ s2e:[["glass","Stairs down. The guards get meaner the deeper I go."]],
+ s3:[["narr","SUBLEVEL 2. The guards carry heavier gear and listen harder. The cameras here call the whole floor on you."]],
+ s3e:[["glass","Another floor. I can hear the Avatar's voice through the vents."]],
+ s4:[["narr","SUBLEVEL 3. The deepest floor. The strongest guards in the base. One loud step and they will find you."]],
+ s4e:[["glass","The command core. Voices ahead. Stay low."]],
+ s5:[["narr","COMMAND CORE. Voices carry from the far end of the hall. Sneak toward them. Do not be heard."]],
+ sc1:[["narr","A huge hall. A red portal burns at the far end. Four figures stand before it, and one of them is the Avatar of the Wrath."],["avatar","Six cages broken. Six chains cut. He is a little faster than I expected."],["avatar","I told you to stop him on the first floor. You let him walk.","Avatar of the Wrath · Clone"],["avatar","I let him walk. A rat in a maze learns where the cheese is."],["avatar","And when he reaches the cheese?","Avatar of the Wrath · Clone"],["avatar","Then the cheese eats him. Enough. You two."],["narr","He turns to two silent figures. Their eyes are blank."],["avatar","Forest Seeker. Storm Finder. Your orders have not changed."],["forest","Understood.","Forest Seeker"],["storm","He will not find the exit.","Storm Finder"],["avatar","The Mirror Maze is ready. Go. Make sure he never leaves it."],["glass","Forest Seeker and Storm Finder. They are not even blinking. They are being controlled."],["narr","The two figures walk into the portal."]],
+ sc2:[["avatar","You can come out now, shooter. I have heard your heartbeat the whole time."],["avatar","Follow us if you dare. The seventh cage is not like the others."],["narr","The Avatar and his clone step into the portal. It stays open."]],
+ end:[["glass","They went through there. Forest, Storm... and him. There is no turning back now."],["narr","You step into the portal."],["narr","END OF CHAPTER 6 · INFILTRATION ZONE. Chapter 7 · Mirror Maze is next."]]};
+const LT6={601:"Jungle Edge",602:"Sublevel 1",603:"Sublevel 2",604:"Sublevel 3",605:"Command Core"};
+const BASEP={602:["ninja","gunner"],603:["seeker","flame","gunner"],604:["sun","flame","diamond","seeker"]};
+const PRISP={602:"ninja",603:"hook",604:"gunner"};
+function mkBase(n){const o={602:[1.3,"Sublevel 1"],603:[1,"Sublevel 2"],604:[1,"Sublevel 3"]};const nm=LT6[n],m=mkCliff(n,{name:nm,cell:[-26,14],mirror:n===603,las:()=>[]});
+ return Object.assign(m,{desc:"Chapter 6",sky:0x08130f,floor:0x25362f,wall:0x40564c,cover:0x5e7a6a,zones:[[nm,-56,-56,112,112,0x12261c]]})}
+function mkCore(){
+ const boxes=[];for(const x of[-18,18])for(const z of[16,2,-12])boxes.push([x,z,2.4,2.4,6]);boxes.push([-8,20,3,3,1.3],[8,20,3,3,1.3],[0,8,3,3,1.3]);
+ return Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:605,name:"Command Core",desc:"Chapter 6",sky:0x12060a,floor:0x2a1a22,wall:0x5a2a3a,cover:0x7a4a5a,half:34,spawn:30,noMirror:true,boxes,bars:[],ramps:[],ice:[],caps:[],zones:[["Command Core",-34,-34,68,68,0x3a1020]],cellsAt:[],start:[0,28],exit:[0,-27]})}
+{const j=mkJungle();MAPS.push(Object.assign(j,{camp:601,name:"Jungle Edge",desc:"Chapter 6",sky:0x14281c,floor:0x244a28,zones:[["Jungle",-72,-72,144,144,0x143018]]}),mkBase(602),mkBase(603),mkBase(604),mkCore())}
+function stealthTick(dt){
+ const sp=Math.hypot(me.vel.x,me.vel.z);CG.shot=Math.max(0,(CG.shot||0)-dt);
+ const r=CG.shot>0?40:sp>7?15:sp>4?6:0;CG.nr=r;
+ for(const f of fighters){
+  if(!f.guard||!f.alive)continue;
+  if(f.alertT>0){f.alertT-=dt;if(f.alertT<=0){f.hunt=0}continue}
+  if(!r||!me.alive)continue;
+  const d=Math.hypot(me.pos.x-f.pos.x,me.pos.z-f.pos.z);if(d>r)continue;
+  const rr=clearLine(eye(f),eye(me))?r:r*0.55;
+  if(d<rr){f.alertT=12;f.hunt=999;CG.heat=(CG.heat||0)+1;CG.heard=(CG.heard||0)+1;callout("HEARD YOU · guards are searching",true);
+   if(CG.heat>=7&&!CG.alarm)alarm()}}}
+function pFree(){
+ const c=CG.cell;c.free=true;CG.keys--;solids.splice(solids.indexOf(c.sol),1);world.remove(c.gate);buildNav();world.remove(c.cap);
+ CP.pris=(CP.pris||0)+1;save();
+ const f=allyAdd(c.ch,CG.allies.length);f.name="Prisoner";f.pos.set(c.x,0,c.z-1);
+ dlg([["glass","You're free. Stay close and stay quiet."],["narr","Prisoner freed ("+CP.pris+" so far). They fight beside you."],["avatar","Somebody is stealing from me again."]])}
+function buildC6(n){
+ const st=n-600,X=map.exit;
+ CG.exit=mkRing(X,0xff3030);CG.exitOpen=false;CG.st6=st<=4;CG.shot=0;CG.heat=0;CG.heard=0;CG.nr=0;CG.ph=0;CG.sc=null;CG.hatch=null;
+ CP.c6.seen=CP.c6.seen||{};
+ if(st===1){
+  CG.exit.visible=false;
+  const tr=boxMesh(3,0.15,3,mat(0x2a3a2a),X[0],0.08,X[1],world);tr.visible=false;CG.hatch=tr;
+  for(let i=0;i<14;i++){const g=mkGuard(["gunner","ninja"][i%2],1.3,false);g.patrol=true;g.home=g.pos.clone();g.hunt=0}
+  for(let i=0;i<2;i++)addCrate()
+ }else if(st<=4){
+  const ch=BASEP[n],ng=[0,0,9,11,13][st];
+  for(let i=0;i<ng;i++){const g=mkGuard(ch[i%ch.length],[0,0,1.7,2.3,3][st],i===0);g.patrol=true;g.home=g.pos.clone();g.hunt=0}
+  const nc=[0,0,2,3,4][st];for(let i=0;i<nc;i++)mkCam(openSpot(14,true));
+  for(let i=0;i<3;i++)addCrate();
+  const[c0,c1]=map.cellsAt[0],gate=boxMesh(6,3.5,0.5,mat(0x88939c,{emissive:0x111418}),c0,1.75,c1,world),sol={min:[c0-3,0,c1-0.3],max:[c0+3,3.5,c1+0.3]};solids.push(sol);buildNav();
+  const cap=makeModel(0,PRISP[n]);cap.g.position.set(c0,0,c1-2);world.add(cap.g);CG.cell={x:c0,z:c1,gate,sol,ch:PRISP[n],cap:cap.g,free:false,pris:true}
+ }else{
+  CG.exit.visible=false;
+  const P=[0,-29];
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,0.4,10,32),new THREE.MeshBasicMaterial({color:0xff2a2a}));ring.position.set(P[0],3.6,P[1]);world.add(ring);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(3.1,32),new THREE.MeshBasicMaterial({color:0xff5a3a,transparent:true,opacity:0.6,side:THREE.DoubleSide}));disc.position.set(P[0],3.6,P[1]+0.05);world.add(disc);
+  const mk=(m,x,z,tx,tz)=>{m.g.position.set(x,0,z);m.g.rotation.y=Math.atan2(-(tx-x),-(tz-z));world.add(m.g);return m};
+  const av=avatarModel(),cl=avatarModel(),fo=makeModel(0,"forest"),sto=makeModel(0,"storm");hideItems(fo);hideItems(sto);
+  cl.g.traverse(o=>{if(o.material&&o.material.color){o.material=o.material.clone();o.material.color.lerp(new THREE.Color(0x2a50ff),0.45)}});
+  mk(av,-2.5,-17,2.5,-17);mk(cl,2.5,-17,-2.5,-17);mk(fo,-5,-22,0,-17);mk(sto,5,-22,0,-17);
+  CG.sc={ring,disc,av,cl,fo,sto,t:0}}
+ ui();
+ const first=!CP.c6.seen[st];CP.c6.seen[st]=true;CP.c6.intro=true;save();
+ dlg(first?C6["s"+st]:[["narr","INFILTRATION ZONE · "+LT6[n]]],null,st===1&&first)}
+function addCrate(){const p=openSpot(0,false);const m=boxMesh(1.1,0.8,1.1,mat(0xe6b422,{emissive:0x332200}),p.x,0.4,p.z,world);CG.crates.push({x:p.x,z:p.z,m,open:false})}
+function c6Step(dt){
+ const st=CG.n-600,X=map.exit;
+ if(st<=4){stealthTick(dt);if(CG.cams.length)camTick(dt)}
+ if(st===1){
+  const d=Math.hypot(me.pos.x-X[0],me.pos.z-X[1]);
+  if(!CG.exitOpen&&d<18){CG.exitOpen=true;CG.exit.visible=true;CG.exit.material.color.setHex(0x40ff80);CG.hatch.visible=true;callout("HIDDEN HATCH FOUND",false)}
+ }
+ if(st>=2&&st<=4&&!CG.exitOpen){CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80)}
+ if(st<=4&&CG.exitOpen&&me.alive&&!CG.done&&Math.hypot(me.pos.x-X[0],me.pos.z-X[1])<2.6){CG.done=true;me.hp=me.maxHp;dlg(C6["s"+st+"e"],()=>startFloor(600+st+1))}
+ if(st===5){
+  const S=CG.sc;if(!S)return;S.disc.rotation.z+=dt*2;S.ring.rotation.z-=dt;
+  const walk=(m,spd,after)=>{const dx=0-m.g.position.x,dz=-29-m.g.position.z,d=Math.hypot(dx,dz);if(d<1){if(m.g.parent){ringFx(new V3(0,0.5,-29),0xff3030,3,0.5);world.remove(m.g);sound(200,0.4,"sawtooth",0.1)}return true}m.g.position.x+=dx/d*spd*dt;m.g.position.z+=dz/d*spd*dt;m.g.rotation.y=Math.atan2(-dx,-dz);m.g.position.y=Math.abs(Math.sin(CG.t*7))*0.06;return false};
+  if(CG.ph===0&&me.alive&&me.pos.z<-3){CG.ph=1;me.yaw=Math.atan2(-(S.av.g.position.x-me.pos.x),-(S.av.g.position.z-me.pos.z));me.pitch=0;dlg(C6.sc1,()=>{CG.ph=2},true)}
+  else if(CG.ph===2){const a=walk(S.fo,2.6),b=walk(S.sto,2.6);if(a&&b){CG.ph=3;dlg(C6.sc2,()=>{CG.ph=4},true)}}
+  else if(CG.ph===4){const a=walk(S.av,3),b=walk(S.cl,3);if(a&&b){CG.ph=5;CG.exit.visible=true;CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80);CG.exit.position.set(0,6,-29);callout("PORTAL OPEN · follow them",false)}}
+  else if(CG.ph===5&&me.alive&&Math.hypot(me.pos.x,me.pos.z+29)<2.8){CG.ph=6;CG.done=true;dlg(C6.end,()=>{CP.c6.done=true;CP.c6.st=1;save();CG.on=false;toMenu();setTimeout(openMenu,300)},true)}
+ }
+}
+
+/* ---------- chapter 7: Mirror Maze ---------- */
+const C7={
+ s1:[["narr","CHAPTER 7 · MIRROR MAZE. The portal drops you into a hall made entirely of mirrors. Every wall shows a hundred of you."],["glass","Which one of these is the real me?"],["avatar","Welcome to my seventh cage. Everything in here wears your face. Even the guards."],["narr","Silver reflections of you patrol the maze. Stay quiet: crouch to be silent. Cameras watch the halls. Find your way out."]],
+ s1e:[["glass","A mirror just folded open like a door."]],
+ s2:[["narr","MIRROR GATES. Glowing pads teleport you through the mirrors. Blue gates lead forward. Purple gates send you back toward the start."],["avatar","Every road in here leads somewhere. Not every road leads out."]],
+ s2e:[["glass","Blue gates forward, purple gates back. I think I have the rule."]],
+ s3:[["narr","ECHO HALL. The mirrors keep making new reflections of you. Break 10 of them to unlock the exit."],["glass","They move like me. They shoot like me. I know exactly how to beat me."]],
+ s3e:[["glass","Ten copies. And every one of them thought it was the real one."]],
+ s4:[["narr","CAMERA GALLERY. Five cameras sweep the mirrored halls. Be seen and the guards come running."],["avatar","My cameras never blink, shooter."]],
+ s4e:[["glass","The last camera is down. The lift is open."]],
+ s5:[["narr","LASER PRISM. The mirrors bend the Avatar's lasers into the corridors. Jump the low beams. Time the pulsing ones."]],
+ s5e:[["glass","Out of the prism, still in one piece."]],
+ s6:[["narr","SHARD LABYRINTH. The way out is sealed with three mirror shards, scattered across a huge maze. Press E at each shard. Guards and cameras watch the halls."],["avatar","Three shards. Three chances to be seen."]],
+ s6e:[["glass","Three shards in my hand. The seal is open."]],
+ s7:[["narr","THE LAST CORRIDOR. A long mirrored hall. Your reflection walks beside you."],["glass","It moves a heartbeat ahead of me. I never walk like that."],["avatar","You are close. Closer than anyone."]],
+ s7e:[["glass","There it is. The last door."]],
+ s8:[["narr","THE WRATH HALL. A giant mirror covers the far wall. Walk up to it."]],
+ m1:[["narr","Your reflection stares back from the giant mirror. Its eyes are red."],["glass","That's me. But the eyes..."],["narr","The wrath you have been walking through all this time floods into you. You feel it in your hands. You are IMBUED WITH WRATH."]],
+ m2:[["narr","The mirror cracks and shatters. Behind it, something steps out. It is you, in red."],["glass","I am what you hold back, shooter. I am every time you wanted to burn it all down.","Wrath Glass"],["glass","You're not me."],["glass","I am exactly you. Come and prove it.","Wrath Glass"]],
+ end:[["narr","The red reflection shatters into a thousand pieces of glass. Silence."],["glass","It's over. That was me. All of that was me."],["avatar","Seven cages broken. Even your own wrath could not hold you. Three cages remain, and then you come to me."],["narr","END OF CHAPTER 7 · MIRROR MAZE. Chapter 8 · Storm Citadel is coming soon."]]};
+const LT7={701:"Hall of Mirrors",702:"Mirror Gates",703:"Echo Hall",704:"Camera Gallery",705:"Laser Prism",706:"Shard Labyrinth",707:"Last Corridor",708:"Wrath Hall"};
+const ST7={701:{stealth:1,cams:3,twins:9,hm:1.6},702:{stealth:1,twins:9,hm:1.8},703:{twins:3,hm:1.7},704:{stealth:1,cams:5,twins:7,hm:2.0},705:{twins:6,hm:2.2},706:{stealth:1,cams:3,twins:13,hm:2.4},707:{stealth:1,twins:9,hm:2.6},708:{}};
+function mkMM(n,o){
+ const N=o.N,C=o.C,H=N*C/2,R=rng(o.seed),boxes=[],cx=i=>-H+C/2+C*i;
+ const vis=[...Array(N)].map(()=>Array(N).fill(0)),openH={},openV={},st=[[0,0]];vis[0][0]=1;
+ while(st.length){const[i,j]=st[st.length-1],nb=[];if(i>0&&!vis[i-1][j])nb.push([i-1,j,"V",i-1,j]);if(i<N-1&&!vis[i+1][j])nb.push([i+1,j,"V",i,j]);if(j>0&&!vis[i][j-1])nb.push([i,j-1,"H",i,j-1]);if(j<N-1&&!vis[i][j+1])nb.push([i,j+1,"H",i,j]);
+  if(!nb.length){st.pop();continue}const q=nb[Math.floor(R()*nb.length)];vis[q[0]][q[1]]=1;(q[2]==="V"?openV:openH)[q[3]+","+q[4]]=1;st.push([q[0],q[1]])}
+ for(let k=0;k<N*N*0.3;k++){const i=Math.floor(R()*(N-1)),j=Math.floor(R()*(N-1));if(R()<0.5)openV[i+","+j]=1;else openH[i+","+j]=1}
+ for(let i=0;i<N;i++)for(let j=0;j<N-1;j++)if(!openH[i+","+j])boxes.push([cx(i),-H+C*(j+1),C+1.6,1.6,6]);
+ for(let i=0;i<N-1;i++)for(let j=0;j<N;j++)if(!openV[i+","+j])boxes.push([-H+C*(i+1),cx(j),1.6,C+1.6,6]);
+ const S=[cx(0),cx(N-1)],X=[cx(N-1),cx(0)],P=(i,j)=>[cx(i),cx(j)];
+ let pads=null,shards=null;
+ if(o.pads)pads=[[P(2,N-3),P(6,N-6),"f"],[P(7,N-7),P(N-2,1),"f"],[P(4,N-3),P(0,N-2),"b"],[P(N-3,4),P(2,5),"b"]];
+ if(o.shards){shards=[];const reg=[[2,5,N-6,N-1],[N-6,N-1,N-6,N-1],[3,N-4,1,5]];for(const r of reg){const i=r[0]+Math.floor(R()*(r[1]-r[0])),j=r[2]+Math.floor(R()*(r[3]-r[2]));shards.push(P(i,j))}}
+ return Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:n,name:LT7[n],desc:"Chapter 7",sky:(o.col||[0x0a1620])[0],floor:(o.col||[0,0x9fb8c8])[1],wall:(o.col||[0,0,0xdff4ff])[2],cover:(o.col||[0,0,0,0xbfe6ff])[3],half:H,spawn:H-4,noMirror:true,boxes,bars:[],ramps:[],ice:[],caps:[],zones:[[LT7[n],-H,-H,H*2,H*2,0x234a60]],cellsAt:[],start:[S[0]-2,S[1]+2],exit:X,pads,shardsAt:shards})}
+function mkHall(n){
+ const boxes=[],R=rng(703);for(let i=0;i<14;i++){const a=i/14*6.283,r=24+(i%2)*10;boxes.push([Math.cos(a)*r,Math.sin(a)*r,3,3,6])}boxes.push([0,0,4,4,1.3]);
+ return Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:n,name:LT7[n],desc:"Chapter 7",sky:0x0a1620,floor:0xa9c3d3,wall:0xdff4ff,cover:0xbfe6ff,half:50,spawn:46,noMirror:true,boxes,bars:[],ramps:[],ice:[],caps:[],zones:[[LT7[n],-50,-50,100,100,0x234a60]],cellsAt:[],start:[0,44],exit:[0,-44]})}
+function mkCorr(n){
+ const boxes=[[-14,0,2,130,6],[14,0,2,130,6]];for(let k=0;k<7;k++){const z=48-k*14,l=k%2===0;boxes.push(l?[-7,z,14,2,6]:[7,z,14,2,6])}for(let i=0;i<10;i++)boxes.push([(i%2?-1:1)*(3+(i*3)%8),44-i*9,2.4,2.4,1.3]);
+ return Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:n,name:LT7[n],desc:"Chapter 7",sky:0x0a1620,floor:0x9fb8c8,wall:0xdff4ff,cover:0xbfe6ff,half:66,spawn:60,noMirror:true,boxes,bars:[],ramps:[],ice:[],caps:[],zones:[[LT7[n],-66,-66,132,132,0x234a60]],cellsAt:[],start:[0,58],exit:[0,-60]})}
+function mkWrathHall(n){
+ const boxes=[];for(const x of[-18,18])for(const z of[10,-4,-18])boxes.push([x,z,2.4,2.4,6]);
+ return Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:n,name:LT7[n],desc:"Chapter 7",sky:0x1a0508,floor:0x3a1a22,wall:0x7a2a3a,cover:0x9a4a5a,half:36,spawn:32,noMirror:true,boxes,bars:[],ramps:[],ice:[],caps:[],zones:[[LT7[n],-36,-36,72,72,0x3a1020]],cellsAt:[],start:[0,30],exit:[0,-40]})}
+{const cl=(n,las)=>{const m=mkCliff(n,{name:LT7[n],cell:null,mirror:n===705,las});return Object.assign(m,{desc:"Chapter 7",sky:0x0a1620,floor:0x9fb8c8,wall:0xdff4ff,cover:0xbfe6ff,zones:[[LT7[n],-56,-56,112,112,0x234a60]]})};
+ MAPS.push(mkMM(701,{N:13,C:12,seed:71}),mkMM(702,{N:11,C:14,seed:72,pads:1}),mkHall(703),cl(704,()=>[]),
+  cl(705,(P,S)=>[P(40,28,56,28,1.4,1.3,0),P(-56,0,-40,0,1.4,1.3,0.6),P(40,-28,56,-28,1.4,1.3,1.2),S(-8,14,12,1.2,0),S(14,14,9,-1.3,1),S(8,-14,12,-1.2,2),S(-14,-14,9,1.3,0.5),S(14,42,10,1.2,3),S(-14,-42,10,-1.2,1.5)]),
+  mkMM(706,{N:13,C:12,seed:76,shards:1}),mkCorr(707),mkWrathHall(708))}
+function mkTwin(hm,boss){
+ const g=mkGuard("glass",hm,false);g.twin=true;g.name="Reflection";
+ g.m.g.traverse(o=>{if(o.material&&o.material.color){o.material=o.material.clone();o.material.color.lerp(new THREE.Color(0xe4f0f8),0.7);if(o.material.emissive)o.material.emissive.setHex(0x223a4a)}});
+ return g}
+window.mkTwin=mkTwin;
+function mirrorPanels(){const pm=new THREE.MeshBasicMaterial({color:0xcfeeff,transparent:true,opacity:0.2,depthWrite:false});for(const b of map.boxes)if(b[4]>=5){const m=new THREE.Mesh(new THREE.BoxGeometry(b[2]+0.12,5.2,b[3]+0.12),pm);m.position.set(b[0],3,b[1]);world.add(m)}}
+function padMesh(p,col){const g=new THREE.Group(),t=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.2,8,24),new THREE.MeshBasicMaterial({color:col}));t.rotation.x=Math.PI/2;t.position.y=0.3;const d=new THREE.Mesh(new THREE.CircleGeometry(1.4,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.45,side:THREE.DoubleSide}));d.rotation.x=-Math.PI/2;d.position.y=0.15;g.add(t,d);g.position.set(p[0],0,p[1]);world.add(g);return g}
+function imbue(){CG.wrath=true;let el2=document.getElementById("c7w");if(!el2){el2=document.createElement("div");el2.id="c7w";el2.style.cssText="position:fixed;inset:0;z-index:8;pointer-events:none;background:radial-gradient(transparent 45%,#ff0a0a55);animation:cpal 1.1s infinite alternate";document.body.appendChild(el2)}el2.style.display="block";callout("IMBUED WITH WRATH · +25% damage",true);try{sound(60,0.8,"sawtooth",0.14)}catch(e){}}
+function buildC7(n){
+ const st=n-700,T=ST7[n],X=map.exit;
+ CG.exit=mkRing(X,0xff3030);CG.exitOpen=false;CG.st6=!!T.stealth;CG.shot=0;CG.heat=0;CG.heard=0;CG.nr=0;CG.hz=[];CG.las=[];CG.boss=null;CG.pads=[];CG.pcd=0;CG.sh=0;CG.shs=[];CG.kills=0;CG.rs=10;CG.ph=0;CG.ghost=null;CG.wrath=false;CG.mir=null;
+ const e7=document.getElementById("c7w");if(e7)e7.style.display="none";
+ CP.c7.seen=CP.c7.seen||{};
+ if(st<=7){
+  mirrorPanels();
+  if(map.lasers&&map.lasers.length)buildLasers();
+  const nt=T.twins;for(let i=0;i<nt;i++){const g=mkTwin(T.hm);if(st===3){g.hunt=999;continue}g.patrol=true;g.home=g.pos.clone();g.hunt=0}
+  for(let i=0;i<(T.cams||0);i++)mkCam(openSpot(14,true));
+  for(let i=0;i<2;i++)addCrate();
+  if(map.pads){for(const p of map.pads){const col=p[2]==="f"?0x40a0ff:0xb040ff;CG.pads.push({a:p[0],b:p[1],g1:padMesh(p[0],col),g2:padMesh(p[1],col),k:p[2]})}}
+  if(map.shardsAt){for(const p of map.shardsAt){const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.6),new THREE.MeshBasicMaterial({color:0x7fe8ff}));m.position.set(p[0],1.5,p[1]);world.add(m);CG.shs.push({x:p[0],z:p[1],m})}}
+  if(st===7){CG.ghost=makeModel(0,"glass");hideItems(CG.ghost);CG.ghost.g.traverse(o=>{if(o.material&&o.material.color){o.material=o.material.clone();o.material.color.lerp(new THREE.Color(0x8fe8ff),0.6);o.material.transparent=true;o.material.opacity=0.55}});world.add(CG.ghost.g)}
+  if(st===3){CG.exit.visible=false}
+ }else{
+  CG.exit.visible=false;
+  const mr=new THREE.Mesh(new THREE.BoxGeometry(34,14,0.5),new THREE.MeshBasicMaterial({color:0xaee8ff,transparent:true,opacity:0.6}));mr.position.set(0,7,-33);world.add(mr);CG.mir=mr;
+  const rf=new THREE.Mesh(new THREE.BoxGeometry(30,12,0.55),new THREE.MeshBasicMaterial({color:0xff3a3a,transparent:true,opacity:0.18}));rf.position.set(0,7,-32.9);world.add(rf);CG.mir2=rf}
+ ui();
+ const first=!CP.c7.seen[st];CP.c7.seen[st]=true;CP.c7.intro=true;save();
+ dlg(first?C7["s"+st]:[["narr","MIRROR MAZE · "+LT7[n]]],null,st===1&&first)}
+function padTick(dt){
+ CG.pcd-=dt;if(CG.pcd>0||!me.alive)return;
+ for(const p of CG.pads){
+  const d1=Math.hypot(me.pos.x-p.a[0],me.pos.z-p.a[1]),d2=Math.hypot(me.pos.x-p.b[0],me.pos.z-p.b[1]);
+  if(d1<1.7||d2<1.7){const to=d1<1.7?p.b:p.a;if(p.k==="b"&&d2<1.7)continue;me.pos.set(to[0],0,to[1]);CG.pcd=1.5;ringFx(new V3(to[0],0.3,to[1]),p.k==="f"?0x40a0ff:0xb040ff,3,0.6);callout(p.k==="f"?"MIRROR GATE · forward":"MIRROR GATE · it sent you back",false);sound(500,0.3,"sine",0.1,me.pos);return}}}
+function takeShard7(){
+ let b=null,bd=3.8;for(const s of CG.shs){if(s.got)continue;const d=Math.hypot(me.pos.x-s.x,me.pos.z-s.z);if(d<bd){bd=d;b=s}}
+ if(!b)return false;b.got=true;world.remove(b.m);CG.sh++;callout("MIRROR SHARD "+CG.sh+"/3",true);sound(700,0.3,"sine",0.1,me.pos);shards(new V3(b.x,1,b.z),10);
+ if(CG.sh>=3){CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80);callout("THE SEAL IS OPEN · reach the exit",true)}return true}
+function c7Step(dt){
+ const st=CG.n-700,X=map.exit;
+ if(CG.st6)stealthTick(dt);
+ if(CG.cams.length)camTick(dt);
+ if(CG.las.length)laserTick(dt);
+ if(CG.pads.length)padTick(dt);
+ if(CG.hz&&CG.hz.length)hazTick(dt);
+ if(CG.ghost){const g=CG.ghost.g;g.position.set(-me.pos.x,0,me.pos.z-2.2);g.rotation.y=-me.yaw}
+ if(st<=7){
+  const hasCams=!!ST7[CG.n].cams;
+  if(st===3){
+   for(const f of fighters)if(f.twin&&!f.alive&&!f.cnt){f.cnt=1;CG.kills++;callout("REFLECTIONS BROKEN "+CG.kills+"/10",false)}
+   CG.rs-=dt;if(CG.rs<=0&&fighters.filter(f=>f.twin&&f.alive).length<5){CG.rs=Math.max(6,14-CG.kills*0.6);const g=mkTwin(1.7);g.hunt=999;const p=openSpot(18,false);g.pos.set(p.x,0,p.z)}
+   if(CG.kills>=10&&!CG.exitOpen){CG.exitOpen=true;CG.exit.visible=true;CG.exit.material.color.setHex(0x40ff80);callout("EXIT OPEN",true)}}
+  else if(st===5){CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80)}
+  else if(st===6){/* shards */}
+  else if(hasCams){if(CG.cams.every(c=>!c.f.alive)&&!CG.exitOpen){CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80);callout("EXIT UNLOCKED",true)}}
+  else if(!CG.exitOpen){CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80)}
+  if(CG.exitOpen&&me.alive&&!CG.done&&Math.hypot(me.pos.x-X[0],me.pos.z-X[1])<2.6){CG.done=true;me.hp=me.maxHp;dlg(C7["s"+st+"e"],()=>startFloor(700+st+1))}
+  return}
+ /* boss hall */
+ const S=map;
+ if(CG.ph===0&&me.alive&&me.pos.z<12){CG.ph=1;me.yaw=0;me.pitch=0.05;dlg(C7.m1,()=>{imbue();CG.mt=0;CG.ph=2},true)}
+ else if(CG.ph===2){CG.mt+=dt;if(Math.floor(CG.mt*14)%2===0&&CG.mir)CG.mir.visible=!CG.mir.visible;
+  if(CG.mt>1.4){world.remove(CG.mir);world.remove(CG.mir2);CG.mir=null;
+   for(let i=0;i<5;i++)shards(new V3((Math.random()-0.5)*26,Math.random()*9+1,-32),16);ringFx(new V3(0,0.5,-30),0xff3030,10,0.8);try{sound(110,0.9,"sawtooth",0.15)}catch(e){}
+   const f=makeFighter(1,0,"glass");spawn(f);f.boss=true;f.name="Wrath Glass";f.maxHp=3000;f.hp=3000;f.pos.set(0,0,-22);f.yaw=0;fighters.push(f);CG.boss=f;
+   f.m.g.scale.setScalar(1.12);f.m.g.traverse(o=>{if(o.material&&o.material.color){o.material=o.material.clone();o.material.color.setHex(0xaa1010);if(o.material.emissive)o.material.emissive.setHex(0xff1010)}});
+   CG.bt=6;CG.bs=12;CG.ph=3;dlg(C7.m2,()=>{CG.ph=4})}}
+ else if(CG.ph===4){
+  const b=CG.boss;
+  if(b&&b.alive){const rage=b.hp<b.maxHp*0.5?0.65:1;
+   CG.bt-=dt;if(CG.bt<=0){CG.bt=8*rage;hazard(b.pos.clone().setY(0),1.1,9,30,0xff2a2a,"Wrath Slam")}
+   CG.bs-=dt;if(CG.bs<=0){CG.bs=15*rage;if(fighters.filter(f=>f.twin&&f.alive).length<3){for(let i=0;i<2;i++){const g=mkTwin(2);g.hunt=999;const p=openSpot(10,false);g.pos.set(p.x,0,p.z)}callout("WRATH GLASS CALLS REFLECTIONS",true)}}}
+  else if(b&&!b.alive){CG.ph=5;CG.done=true;CG.hz=[];for(const f of fighters)if(f.twin&&f.alive)damage(f,99999,me,"Shatter");const e7=document.getElementById("c7w");if(e7)e7.style.display="none";CG.wrath=false;me.hp=me.maxHp;
+   dlg(C7.end,()=>{CP.c7.done=true;CP.c7.st=1;save();CG.on=false;toMenu();setTimeout(openMenu,300)},true)}}
+}
+
+/* ---------- chapter 8: Verdant Forest ---------- */
+const C8={
+ s1:[["narr","CHAPTER 8 · VERDANT FOREST. You wake face down in wet moss. The mirrors are gone. Roots as thick as pillars wind through a forest that breathes."],["glass","Where... is this? The maze is gone."],["avatar","The Verdant Forest. Older than my cages. Older than me. It will not be kind to you."],["narr","Thorn roots grab at anything that steps on them. Find the entrance to the next part of the forest. Five entrances lie ahead. Read the old notes (E) and learn why you are here."]],
+ s2:[["narr","MOSSY CANOPY. The trees grow so high that daylight is green. Roots erupt from the ground without warning."],["glass","Every step I take, something under me moves."]],
+ s3:[["narr","SPORE BOG. Glowing mushrooms drift poison spores in clouds. Avoid the green mist."]],
+ s4:[["narr","THE ANCIENT GROVE. The oldest trees stand here. Their roots remember everything."],["avatar","Have you read the notes? You are close to learning why I do this."]],
+ s5:[["narr","HEARTWOOD TRAIL. The last path before the heart of the forest. The roots here are hungry."],["glass","One more entrance. Then I finally know what this forest is hiding."]],
+ s6:[["narr","THE HEART OF THE FOREST. A hollow carved into a giant tree. A single stone note rests on a mossy altar."],["glass","The last note. Whatever the Avatar wants, the answer is on this stone."]],
+ n:[
+  ["Note: \"The forest was a refuge once. A place where the first players hid from the Wrath.\""],
+  ["Note: \"Something sleeps beneath the oldest roots. It listens to the one who holds the forest's voice.\""],
+  ["Note: \"The Avatar came here first. He was not always the Wrath. He asked the forest for a reason.\""],
+  ["Note: \"Seven cages were not built to hold you. They were built to test whether you could be broken.\""],
+  ["Note: \"The Spirit of the Forest will not let the truth leave the Heartwood. Not for the Avatar. Not for anyone.\""],
+  ["Note: \"Red portals open where the forest weeps. Every cage ends in one.\""],
+  ["Note: \"Someone is feeding the Avatar's wrath from far above the clouds. It is not the Avatar who decides.\""],
+  ["Note: \"The ones who tamed the forest are not gone. They were taken. One of them still walks these woods.\""],
+  ["Note: \"The Avatar says he does this for a reason. The reason is written in the last note, in the Heartwood.\""],
+  ["Note: \"Do not read the last note. The forest will not forgive it.\""],
+  ["Note: \"Some say the forest guard is a friend who forgot his name.\""],
+  ["Note: \"The Heartwood altar holds the true reason. The roots will fight to keep it hidden.\""],
+  ["Note: \"Hollow Sky waits above the canopy. Only the forest's guard knows the way.\""],
+  ["Note: \"Beware the spirit. He has three faces, and all of them are angry.\""],
+  ["Note: \"A glass shooter walks through. The forest knows your steps now.\""]],
+ m1:[["narr","You reach the altar. Carved into the stone: THE TRUE REASON. You reach out to read it..."],["narr","The wall of the hollow EXPLODES. Roots and bark fly in every direction."],["seeker","You should not be here.","Spirit of the Forest"],["glass","That voice. You are the one from the base. The one with the blank eyes."],["seeker","I am the Spirit of the Forest. The truth stays buried. Turn back or be buried with it.","Spirit of the Forest"]],
+ m2:[["seeker","The roots obey me! You cannot stand against the forest!","Spirit of the Forest"],["narr","PHASE 2. The Spirit calls the vines to fight for him."]],
+ m3:[["seeker","ENOUGH! The Heartwood will drink you!","Spirit of the Forest"],["narr","PHASE 3. The Spirit lets the forest's anger loose."]],
+ end:[["seeker","Stop. I... remember something.","Spirit of the Forest"],["glass","You are fighting for the wrong side. I know you are."],["seeker","The one above the clouds is waiting. The Storm Citadel. Take the road I cannot.","Spirit of the Forest"],["narr","The Spirit raises both arms. The roots curl beneath you."],["seeker","GO.","Spirit of the Forest"],["narr","He launches you high above the trees. The Spirit fades into the leaves, and a RED PORTAL opens in the sky."],["avatar","Seven cages and a forest down. The Storm Citadel waits for you, shooter."],["narr","You fall. Hoofbeats thunder below. A rider in a worn cloak catches you on a galloping horse. Everything goes dark."],["narr","END OF CHAPTER 8 · VERDANT FOREST. Chapter 9 · Storm Citadel is next."]]};
+const LT8={801:"Roots Hollow",802:"Mossy Canopy",803:"Spore Bog",804:"Ancient Grove",805:"Heartwood Trail",806:"Heart of the Forest"};
+const ST8={801:{g:8,hm:1.8,roots:9,eru:0},802:{g:9,hm:2.0,roots:12,eru:6.5},803:{g:10,hm:2.1,roots:12,eru:6,spore:10},804:{g:11,hm:2.3,roots:14,eru:5,spore:8},805:{g:13,hm:2.5,roots:16,eru:4.2,spore:10}};
+const FC8={801:[0x0a1a0e,0x2b3f22,0x2e6b34,0x4f8a3a],802:[0x0d2214,0x1f4a2a,0x3c8a3c,0x66b04a],803:[0x101c14,0x24402f,0x3f7a4c,0x5aa868],804:[0x1a1408,0x3b2f16,0x6b5a2a,0x8a7a3a],805:[0x1a0d0d,0x3a2418,0x7a3a2a,0x9a5a3a]};
+MAPS.push(...[801,802,803,804,805].map((n,k)=>{const m=mkMM(n,{N:19,C:11,seed:81+k,col:FC8[n]});m.name=LT8[n];m.desc="Chapter 8";m.zones=[[LT8[n],-m.half,-m.half,m.half*2,m.half*2,0x1f4a2a]];return m}));
+MAPS.push((()=>{const b=[];for(let i=0;i<10;i++){const a=i/10*6.283;b.push([Math.cos(a)*22,Math.sin(a)*22-4,3.2,3.2,7])}
+ return Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:806,name:LT8[806],desc:"Chapter 8",sky:0x0a1a0e,floor:0x2b3f22,wall:0x2e6b34,cover:0x4f8a3a,half:42,spawn:38,noMirror:true,boxes:b.concat([[0,-40,84,3,9],[-40,0,3,84,9],[40,0,3,84,9],[0,40,84,3,9],[0,-30,5,3,1.4]]),bars:[],ramps:[],ice:[],caps:[],zones:[[LT8[806],-42,-42,84,84,0x1f4a2a]],cellsAt:[],start:[0,34],exit:[0,-60]})})());
+function mkSeeker(hm){const g=mkGuard("seeker",hm,false);g.guard=true;g.vine=true;g.name="Vine Soldier";g.m.g.traverse(o=>{if(o.material&&o.material.color){o.material=o.material.clone();o.material.color.lerp(new THREE.Color(0x3aa04a),0.55)}});return g}
+function rootMesh(x,z,r,col){const g=new THREE.Group(),d=new THREE.Mesh(new THREE.CircleGeometry(r,20),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.5,side:THREE.DoubleSide}));d.rotation.x=-Math.PI/2;d.position.y=0.06;g.add(d);for(let i=0;i<6;i++){const a=i/6*6.283,c=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.25,r*0.9,5),new THREE.MeshBasicMaterial({color:0x4a2a12}));c.position.set(Math.cos(a)*r*0.4,0.25,Math.sin(a)*r*0.4);c.rotation.z=Math.PI/2;c.rotation.y=a;g.add(c)}g.position.set(x,0,z);world.add(g);return g}
+function buildC8(n){
+ const st=n-800,X=map.exit;
+ CG.exit=mkRing(X,0xff3030);CG.exitOpen=false;CG.shot=0;CG.heat=0;CG.nr=0;CG.hz=[];CG.las=[];CG.boss=null;CG.roots=[];CG.pads=[];CG.shs=[];CG.cams=[];CG.nt=0;CG.notes=[];CG.eru=0;CG.ph=0;CG.bp=0;CG.rs=8;CG.bt=4;CG.st6=false;CG.wrath=false;CG.mir=null;CG.ghost=null;
+ const e7=document.getElementById("c7w");if(e7)e7.style.display="none";
+ CP.c8.seen=CP.c8.seen||{};
+ if(st<=5){
+  const T=ST8[n];
+  for(let i=0;i<T.g;i++){const g=mkSeeker(T.hm);g.patrol=true;g.home=g.pos.clone();g.hunt=0}
+  for(let i=0;i<T.roots;i++){const p=openSpot(14,true);CG.roots.push({x:p.x,z:p.z,r:3,k:"r",m:rootMesh(p.x,p.z,3,0x6a3a16)})}
+  for(let i=0;i<(T.spore||0);i++){const p=openSpot(14,true);CG.roots.push({x:p.x,z:p.z,r:3.6,k:"s",m:rootMesh(p.x,p.z,3.6,0x66ff44)})}
+  for(let i=0;i<3;i++){const p=openSpot(20,true),m=new THREE.Mesh(new THREE.BoxGeometry(0.7,1.1,0.12),new THREE.MeshBasicMaterial({color:0xf0e6b0}));m.position.set(p.x,1.2,p.z);world.add(m);CG.notes.push({x:p.x,z:p.z,m,got:false,t:C8.n[(st*3+i-3+15)%15]})}
+  for(let i=0;i<2;i++)addCrate();
+  CG.exit.visible=true;CG.exit.material.color.setHex(0xff3030)
+ }else{CG.exit.visible=false;CG.pause=false;const m=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.2,0.3),new THREE.MeshBasicMaterial({color:0xf0e6b0}));m.position.set(0,1.3,-26);world.add(m);CG.alt=m}
+ ui();
+ const first=!CP.c8.seen[st];CP.c8.seen[st]=true;CP.c8.intro=true;save();
+ dlg(first?C8["s"+st]:[["narr","VERDANT FOREST · "+LT8[n]]],null,st===1&&first)}
+function takeNote8(){
+ let b=null,bd=3.8;for(const s of CG.notes){if(s.got)continue;const d=Math.hypot(me.pos.x-s.x,me.pos.z-s.z);if(d<bd){bd=d;b=s}}
+ if(!b)return false;b.got=true;world.remove(b.m);CG.nt++;sound(600,0.3,"sine",0.1,me.pos);dlg([["narr",b.t[0]],["narr","Notes found: "+CG.nt+"/3"+(CG.nt>=2?" · the roots part: the entrance is open.":"")]]);return true}
+function bossMk8(){
+ const f=makeFighter(1,0,"seeker");spawn(f);f.boss=true;f.name="Spirit of the Forest";f.maxHp=6000;f.hp=6000;f.pos.set(0,0,-30);f.yaw=0;fighters.push(f);CG.boss=f;
+ f.m.g.scale.setScalar(1.35);f.m.g.traverse(o=>{if(o.material&&o.material.color){o.material=o.material.clone();o.material.color.setHex(0x2a8a3a);if(o.material.emissive)o.material.emissive.setHex(0x0a5a1a)}});return f}
+function c8Step(dt){
+ const st=CG.n-800,X=map.exit;
+ if(CG.hz&&CG.hz.length)hazTick(dt);
+ if(st<=5){
+  const T=ST8[CG.n];
+  if(me.alive){for(const r of CG.roots){if(Math.hypot(me.pos.x-r.x,me.pos.z-r.z)<r.r){CG.rt=(CG.rt||0)+dt;if(CG.rt>0.5){CG.rt=0;damage(me,r.k==="s"?5:8,null,r.k==="s"?"Poison Spores":"Thorn Roots");callout(r.k==="s"?"POISON SPORES":"THORN ROOTS",false)}}}
+   if(T.eru){CG.eru-=dt;if(CG.eru<=0){CG.eru=T.eru;hazard(me.pos.clone().setY(0),1.1,2.8,22,0x6a3a16,"Erupting Root")}}}
+  if(CG.nt>=2&&!CG.exitOpen){CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80);callout("THE ENTRANCE IS OPEN",true)}
+  if(CG.exitOpen&&me.alive&&!CG.done&&Math.hypot(me.pos.x-X[0],me.pos.z-X[1])<2.6){CG.done=true;me.hp=me.maxHp;startFloor(CG.n+1)}
+  return}
+ /* heart of the forest */
+ if(CG.ph===0&&me.alive&&me.pos.z<-16){CG.ph=1;dlg(C8.m1,()=>{if(CG.alt)world.remove(CG.alt);for(let i=0;i<6;i++)shards(new V3((Math.random()-0.5)*40,Math.random()*6+1,-39),16);ringFx(new V3(0,0.5,-30),0x40ff60,12,0.9);try{sound(80,1,"sawtooth",0.15)}catch(e){}bossMk8();CG.bp=1;CG.ph=4},true)}
+ else if(CG.ph===4){
+  const b=CG.boss;
+  if(b&&b.alive){
+   const fr=b.hp/b.maxHp;
+   if(CG.bp===1&&fr<0.66){CG.bp=2;CG.ph=5;dlg(C8.m2,()=>{CG.ph=4})}
+   else if(CG.bp===2&&fr<0.33){CG.bp=3;CG.ph=5;dlg(C8.m3,()=>{CG.ph=4})}
+   const k=CG.bp,iv=[0,4.5,3.6,2.6][k];
+   CG.bt-=dt;if(CG.bt<=0){CG.bt=iv;hazard(me.pos.clone().setY(0),1.2,3.2,26,0x6a3a16,"Root Slam");if(k===3)hazard(me.pos.clone().add(new V3((Math.random()-0.5)*10,0,(Math.random()-0.5)*10)).setY(0),1.4,3.2,26,0x66ff44,"Spore Burst");if(k>=2&&Math.random()<0.35)hazard(b.pos.clone().setY(0),1.2,9,30,0x40ff60,"Heartwood Quake")}
+   if(k>=2){CG.rs-=dt;if(CG.rs<=0){CG.rs=k===3?12:15;if(fighters.filter(f=>f.vine&&f.alive).length<4){for(let i=0;i<2;i++){const g=mkSeeker(2.0);g.hunt=999;g.patrol=false;const p=openSpot(10,false);g.pos.set(p.x,0,p.z)}callout("VINES SPAWN SOLDIERS",true)}}}}
+  else if(b&&!b.alive){CG.ph=6;CG.done=true;CG.hz=[];for(const f of fighters)if(f.vine&&f.alive)damage(f,99999,me,"Shatter");me.hp=me.maxHp;
+   dlg(C8.end,()=>{CP.c8.done=true;CP.c8.st=1;save();CG.on=false;toMenu();setTimeout(openMenu,300)},true)}}
+}
+
+/* ---------- chapter 9: Storm Citadel ---------- */
+const C9={
+ s1:[["narr","CHAPTER 9 · STORM CITADEL. You open your eyes in a warm wooden cabin. Rain hammers the roof. A tall rider in a worn cloak stands at the door, holding a lantern."],["olo","You are awake. Good. I found you falling out of the sky. Name's Olo.","Olo"],["glass","The Spirit of the Forest... he launched me. Where am I?"],["olo","The edge of the Storm Lands. The Wrath's soldiers sweep this forest. The Storm Citadel is at the end of it.","Olo"],["olo","I can lend you my horse. Or you can walk. Both roads are dangerous. Lightning does not pick sides.","Olo"],["narr","Choose how you cross the hilly forest."]],
+ horse:[["olo","Take Asha. She is fast, and she knows to run when the sky flashes. But the Wrath's riders will hunt you on fast horses of their own.","Olo"],["narr","You ride out into the storm. Move faster. Dodge the lightning, the Wrath soldiers and the riders."]],
+ walk:[["olo","Brave. Or foolish. Keep to the trees and listen for thunder. The riders will not follow you into the thick of it.","Olo"],["narr","You leave on foot. Dodge the lightning and the Wrath soldiers."]],
+ s2e:[["narr","The trees thin out. Ahead, a black tower crackles with lightning: the Storm Citadel."],["olo","This is where I stop. Good luck, Glass Shooter.","Olo"]],
+ s3:[["narr","FLOOR 1 OF 10. The Citadel walls run with blue light. Climb. Defeat the guards, free the prisoners and find new weapons."],["avatar","The Monarch of the Storm will be glad to meet you."]],
+ sf:[["narr","The stairs spiral higher. The thunder is louder."]],
+ s12e:[["narr","The last stairs. At the top, a pair of huge doors stand half open. Lightning flashes behind them."]],
+ s13:[["narr","THE THRONE ROOM. A single book rests on a stone lectern at the far end. Press E when you reach it."],["glass","That book. Whatever the Avatar is hiding, it is in there."]],
+ book:[["narr","You take the book. The pages crackle with static. You read:"],["narr","\"The Avatar of the Wrath found the Storm Finder in the high Citadel. He did not fight him. He whispered to him of the Root of all Nature.\""],["narr","\"The Root feeds the one who holds it. With it, he could rule every story. The Storm Finder refused. So the Avatar took his will.\""],["narr","\"What the Root of all Nature truly is, and where it is hidden\""],["monarch","ENOUGH!","Monarch of the Storm"],["narr","A bolt of lightning shatters the book from your hands. The Monarch of the Storm descends from the ceiling on a cloud."],["monarch","No one reads the last page. No one leaves the throne room.","Monarch of the Storm"]],
+ p2:[["monarch","The sky is mine! I will drown you in it!","Monarch of the Storm"],["narr","PHASE 2 · Thunderclouds gather."]],
+ p3:[["monarch","Come, my storm soldiers!","Monarch of the Storm"],["narr","PHASE 3 · The Monarch summons soldiers."]],
+ p4:[["monarch","Feel the whole storm!","Monarch of the Storm"],["narr","PHASE 4 · Bolts rain from every direction."]],
+ p5:[["monarch","I am the storm itself! I cannot be... stopped!","Monarch of the Storm"],["narr","PHASE 5 · The Monarch is in a rage."]],
+ end:[["monarch","Why... do you fight... when the Root...","Monarch of the Storm"],["glass","Tell me what the Root is."],["narr","Before he can answer, the air tears open. A RED PORTAL swallows the throne room."],["avatar","That is enough from you. Both of you come to me. The Wrath Castle is waiting."],["narr","The portal pulls both you and the Monarch of the Storm in."],["narr","END OF CHAPTER 9 · STORM CITADEL. Chapter 10 · The Wrath is coming soon."]]};
+const LT9={901:"Olo's Cabin",902:"Hilly Forest",913:"Throne Room"};for(let i=1;i<=10;i++)LT9[902+i]="Citadel Floor "+i;
+{const st=[0x15151f,0x3a3a48,0x6a6a86,0x9a9ab8],fo=[0x1a2030,0x2a3f2a,0x3a5a3a,0x4f7a3f];
+ MAPS.push(Object.assign(mkMM(901,{N:3,C:14,seed:90}),{name:LT9[901],zones:[[LT9[901],-21,-21,42,42,0x3a2a14]]}));
+ MAPS[MAPS.length-1].boxes=[];MAPS[MAPS.length-1].start=[0,12];MAPS[MAPS.length-1].exit=[0,-60];MAPS[MAPS.length-1].half=20;
+ {const m=mkMM(902,{N:15,C:14,seed:92,col:fo});m.name=LT9[902];m.desc="Chapter 9";m.zones=[[LT9[902],-m.half,-m.half,m.half*2,m.half*2,0x2a3f2a]];MAPS.push(m)}
+ for(let i=1;i<=10;i++){const n=902+i,m=mkMM(n,{N:7+Math.floor(i/3),C:11,seed:100+i,col:st});m.name=LT9[n];m.desc="Chapter 9";m.zones=[[LT9[n],-m.half,-m.half,m.half*2,m.half*2,0x2a2a3a]];MAPS.push(m)}
+ const b=[];for(let i=0;i<8;i++){const a=i/8*6.283;b.push([Math.cos(a)*20,Math.sin(a)*20-4,3,3,8])}
+ MAPS.push(Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:913,name:LT9[913],desc:"Chapter 9",sky:0x0a0a18,floor:0x2a2a3a,wall:0x5a5a7a,cover:0x8a8aaa,half:42,spawn:38,noMirror:true,boxes:b.concat([[0,-40,84,3,10],[-40,0,3,84,10],[40,0,3,84,10],[0,40,84,3,10],[0,-33,4,2,1.3]]),bars:[],ramps:[],ice:[],caps:[],zones:[[LT9[913],-42,-42,84,84,0x2a2a3a]],cellsAt:[],start:[0,34],exit:[0,-60]}))}
+const CAP9={905:"sight",908:"blue",911:"gunner"};
+function bolt9(p){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.35,60,6),new THREE.MeshBasicMaterial({color:0xf4f0ff,transparent:true,opacity:0.9}));m.position.set(p.x,30,p.z);world.add(m);setTimeout(()=>world.remove(m),140)}
+function strike9(p,t,r,d){hazard(p,t,r,d,0xffe14d,"Lightning");setTimeout(()=>bolt9(p),t*1000-20)}
+function tint9(g,c,k){g.m.g.traverse(o=>{if(o.material&&o.material.color){o.material=o.material.clone();o.material.color.lerp(new THREE.Color(c),k)}})}
+function mkWS(hm,ch){const g=mkGuard(ch||"gunner",hm,false);g.name="Wrath Soldier";return g}
+function mkRider(){const g=mkGuard("ninja",1.4,false);g.guard=true;g.rider=true;g.hz9=1.5;g.name="Wrath Rider";tint9(g,0x6a3a16,0.55);const h=new THREE.Mesh(new THREE.BoxGeometry(1,0.9,2.2),new THREE.MeshBasicMaterial({color:0x4a2a12}));h.position.set(0,0.5,0);g.m.g.add(h);g.hunt=40;return g}
+function olo9(){const g=new THREE.Group(),bm=c=>new THREE.MeshBasicMaterial({color:c}),bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),bm(c));m.position.set(x,y,z);g.add(m)};
+ bx(1.1,1.5,2.6,0x6a4a2a,0,1.3,0);bx(0.5,0.9,0.7,0x6a4a2a,0,2.1,-1.4);for(const x of[-0.4,0.4])for(const z of[-1,1])bx(0.25,1,0.25,0x3a2a14,x,0.5,z);
+ bx(0.7,1.2,0.5,0x3a4a5a,0,2.6,0.1);bx(0.45,0.45,0.45,0xe0b088,0,3.45,0.1);bx(0.6,0.25,0.6,0x2a2a2a,0,3.8,0.1);g.position.set(4,0,-2);g.rotation.y=-0.5;world.add(g);return g}
+function choice9(done){
+ let e=document.getElementById("c9ch");if(!e){e=document.createElement("div");e.id="c9ch";e.style.cssText="position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:18px;background:#000a;font:700 16px Inter,system-ui,sans-serif;color:#fff";document.body.appendChild(e)}
+ e.style.display="flex";e.innerHTML='<div style="text-align:center"><div style="margin-bottom:16px;font-size:20px">How will you cross the hilly forest?</div><button id="c9h" style="padding:16px 26px;margin:6px;border-radius:12px;border:2px solid #e6b422;background:#3a2a14;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer">Take Olo\'s horse<br><small style="font-weight:500">Faster. Soldiers AND riders hunt you.</small></button><button id="c9w" style="padding:16px 26px;margin:6px;border-radius:12px;border:2px solid #5aff7a;background:#13301a;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer">Walk<br><small style="font-weight:500">Slower. Only soldiers hunt you.</small></button></div>';
+ try{releaseCursor()}catch(x){}
+ e.querySelector("#c9h").onclick=()=>{e.style.display="none";done(true)};e.querySelector("#c9w").onclick=()=>{e.style.display="none";done(false)}}
+function monarchMk(){
+ const f=makeFighter(1,0,"gunner");spawn(f);f.boss=true;f.name="Monarch of the Storm";f.maxHp=9000;f.hp=9000;f.pos.set(0,0,-28);f.yaw=0;fighters.push(f);CG.boss=f;
+ f.m.g.scale.setScalar(1.35);tint9(f,0xe8e0c0,0.8);
+ const bm=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.95}),add=(m,x,y,z)=>{m.position.set(x,y,z);f.m.g.add(m)};
+ for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(0.6+i%2*0.2,8,6),bm(0xcfd6e6));const a=i/5*6.283;add(s,Math.cos(a)*0.7,0.1,Math.sin(a)*0.7)}
+ const hood=new THREE.Mesh(new THREE.ConeGeometry(0.62,1,6),bm(0xe8e0c0));add(hood,0,3.3,0);
+ for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.9,4),bm(0xc890ff));add(s,Math.cos(i*1.57)*0.5,3.9,Math.sin(i*1.57)*0.5)}
+ const eyes=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.12,0.1),bm(0xfff0b0));add(eyes,0,3.05,0.45);return f}
+function takeBook9(){
+ if(CG.n!==913||CG.ph!==0||!CG.alt)return false;if(Math.hypot(me.pos.x-0,me.pos.z+33)>5)return false;
+ CG.ph=1;world.remove(CG.alt);CG.alt=null;dlg(C9.book,()=>{for(let i=0;i<6;i++)shards(new V3((Math.random()-0.5)*30,Math.random()*8+1,-30),16);strike9(new V3(0,0,-30),0.4,8,0);try{sound(70,1,"sawtooth",0.15)}catch(e){}monarchMk();CG.bp=1;CG.ph=4;CG.bt=3;CG.rs=8},true);return true}
+function buildC9(n){
+ const st=n-900,X=map.exit;
+ CG.exit=mkRing(X,0xff3030);CG.exitOpen=false;CG.shot=0;CG.heat=0;CG.nr=0;CG.hz=[];CG.las=[];CG.boss=null;CG.roots=[];CG.pads=[];CG.shs=[];CG.cams=[];CG.notes=[];CG.eru=3;CG.ph=0;CG.bp=0;CG.rs=8;CG.bt=4;CG.st6=false;CG.wrath=false;CG.mir=null;CG.ghost=null;CG.alt=null;CG.capt=null;CG.olo=null;me.hz9=(n===902&&CP.c9.horse)?1.4:1;
+ const e7=document.getElementById("c7w");if(e7)e7.style.display="none";
+ CP.c9.seen=CP.c9.seen||{};
+ if(st===1){CG.exit.visible=false;CG.olo=olo9()}
+ else if(st===2){
+  for(let i=0;i<12;i++){const g=mkWS(1.8,["gunner","seeker","ninja"][i%3]);g.hunt=26;g.patrol=true;g.home=g.pos.clone()}
+  if(CP.c9.horse)for(let i=0;i<6;i++){const g=mkRider();g.patrol=true;g.home=g.pos.clone()}
+  for(let i=0;i<2;i++)addCrate()}
+ else if(st<=12){
+  const f=st-2,k=f;
+  for(let i=0;i<6+f;i++){const g=mkWS(2.1+0.15*f,["gunner","ninja","seeker"][i%3]);g.patrol=true;g.home=g.pos.clone();g.hunt=22}
+  for(let i=0;i<3;i++)addCrate();
+  if(CAP9[n]){const p=openSpot(24,true),ch=CAP9[n],m=makeModel(0,ch);hideItems(m);m.g.position.set(p.x,0,p.z);world.add(m.g);CG.capt={x:p.x,z:p.z,m:m,ch,got:false}}
+ }else{CG.exit.visible=false;const m=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.8,0.9),new THREE.MeshBasicMaterial({color:0xe8d8a0}));m.position.set(0,1.5,-33);world.add(m);CG.alt=m;const p=new THREE.Mesh(new THREE.BoxGeometry(2,1.2,1.4),new THREE.MeshBasicMaterial({color:0x4a4a62}));p.position.set(0,0.6,-33);world.add(p)}
+ ui();
+ const key=st===1?"s1":st===2?"s2":st>=3&&st<=12?"s3":"s13",first=!CP.c9.seen[st];CP.c9.seen[st]=true;CP.c9.intro=true;save();
+ if(st===1){dlg(C9.s1,()=>{choice9(h=>{CP.c9.horse=h;save();dlg(h?C9.horse:C9.walk,()=>startFloor(902))})},true)}
+ else dlg(first?(st===2?(CP.c9.horse?C9.horse:C9.walk):st===3?C9.s3:st<13?C9.sf:C9.s13):[["narr","STORM CITADEL · "+LT9[n]]],null,false)}
+window.takeCapt9=takeCapt9;window.takeBook9=takeBook9;
+function takeCapt9(){
+ const c=CG.capt;if(!c||c.got||Math.hypot(me.pos.x-c.x,me.pos.z-c.z)>3.5)return false;
+ c.got=true;world.remove(c.m.g);CP.pris=(CP.pris||0)+1;save();const f=allyAdd(c.ch,CG.allies.length);f.name="Prisoner";f.pos.set(c.x,0,c.z);
+ dlg([["glass","You are free. Stay behind me."],["narr","Prisoner freed ("+CP.pris+" so far). They fight beside you."]]);return true}
+function c9Step(dt){
+ const st=CG.n-900,X=map.exit;
+ if(CG.hz&&CG.hz.length)hazTick(dt);
+ if(st===1)return;
+ if(st<=12){
+  const T=st===2?{e:2.4,d:34}:{e:Math.max(4.5,9.5-0.55*(st-2)),d:26};
+  if(me.alive){CG.eru-=dt;if(CG.eru<=0){CG.eru=T.e;strike9(me.pos.clone().setY(0),1.0,3.2,T.d);if(st===2&&Math.random()<0.5)strike9(me.pos.clone().add(new V3((Math.random()-0.5)*14,0,(Math.random()-0.5)*14)).setY(0),1.0,3.2,T.d)}}
+  if(st===2){if(!CG.exitOpen){CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80)}}
+  else{const left=fighters.filter(f=>f.guard&&f.alive).length;if(left<=2&&!CG.exitOpen){CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80);callout("THE STAIRS ARE CLEAR",true)}}
+  if(CG.exitOpen&&me.alive&&!CG.done&&Math.hypot(me.pos.x-X[0],me.pos.z-X[1])<2.6){CG.done=true;me.hp=me.maxHp;if(st===2)dlg(C9.s2e,()=>startFloor(903));else if(st===12)dlg(C9.s12e,()=>startFloor(913));else startFloor(CG.n+1)}
+  return}
+ /* throne room */
+ if(CG.ph===4){
+  const b=CG.boss;
+  if(b&&b.alive){
+   const fr=b.hp/b.maxHp;
+   if(CG.bp===1&&fr<0.8){CG.bp=2;CG.ph=5;dlg(C9.p2,()=>{CG.ph=4})}
+   else if(CG.bp===2&&fr<0.6){CG.bp=3;CG.ph=5;dlg(C9.p3,()=>{CG.ph=4})}
+   else if(CG.bp===3&&fr<0.4){CG.bp=4;CG.ph=5;dlg(C9.p4,()=>{CG.ph=4})}
+   else if(CG.bp===4&&fr<0.2){CG.bp=5;CG.ph=5;dlg(C9.p5,()=>{CG.ph=4})}
+   const k=CG.bp,iv=[0,4,3.4,3,2.4,1.8][k];
+   CG.bt-=dt;if(CG.bt<=0){CG.bt=iv;const pp=me.pos.clone().setY(0);strike9(pp,1.0,3.2,26);if(k>=4)for(let i=0;i<k-2;i++)strike9(pp.clone().add(new V3((Math.random()-0.5)*16,0,(Math.random()-0.5)*16)),1.0,3.2,26);if(k>=2&&Math.random()<0.35)hazard(b.pos.clone().setY(0),1.2,9,32,0xc890ff,"Thunderclap")}
+   if(k>=3){CG.rs-=dt;if(CG.rs<=0){CG.rs=k>=5?10:14;if(fighters.filter(f=>f.guard&&f.alive).length<4){for(let i=0;i<2;i++){const g=mkWS(2.4,"seeker");g.name="Storm Soldier";tint9(g,0xc8d8ff,0.5);g.hunt=999;g.patrol=false;const p=openSpot(10,false);g.pos.set(p.x,0,p.z)}callout("STORM SOLDIERS ARRIVE",true)}}}}
+  else if(b&&!b.alive){CG.ph=6;CG.done=true;CG.hz=[];for(const f of fighters)if(f.guard&&f.alive)damage(f,99999,me,"Shatter");me.hp=me.maxHp;
+   dlg(C9.end,()=>{CP.c9.done=true;CP.c9.st=1;save();CG.on=false;toMenu();setTimeout(openMenu,300)},true)}}
+}
+
+/* ---------- chapter 10: Wrath Castle ---------- */
+const C10={
+ s1:[["narr","CHAPTER 10 · WRATH CASTLE. The red portal spits you out in a black valley. Above you, a castle of dark stone climbs into a blood-red sky."],["glass","The Wrath Castle. This is where it all ends."],["avatar","Climb, shooter. Every floor. Every guard. Every door. I want to see how far you can go."],["narr","Climb the castle floor by floor. Defeat the guards, free the prisoners, and find shields (blue) and weapons (crates)."]],
+ sf:[["narr","The stairs are warm, as if the castle is breathing."]],
+ s9:[["narr","THE THRONE ROOM. A single red throne. The Avatar of the Wrath sits on it, alone."],["narr","Walk toward the throne."]],
+ talk:[["avatar","You came all this way. Past the Glass Penitentiary. The Jungle. The Cliffs. The Cave. The Foundry. The Zone. The Maze. The Forest. The Citadel."],["glass","Where are you going with this."],["avatar","Every cage hardened you. Every prisoner you freed carried a piece of the Root of all Nature closer to me. You are a great pawn, shooter. Exactly what I wanted."],["glass","A pawn?"],["avatar","Did you think you were beating my stories? You were building the weapon I needed. Thank you."],["glass","You used me. All of it. Everyone I freed. Everyone I lost."],["avatar","And now that I have what I need..."],["glass","I'M GOING TO END YOU."],["avatar","Then end me. If you can. I will burn my own castle down to watch you try."],["narr","The Avatar raises his claw and the whole castle starts to shatter. The floor falls away. PARRY his big attacks with the Shard (C) right as they land."]],
+ ph:[null,null,
+  [["narr","PHASE 2 · Claw sweeps."]],[["narr","PHASE 3 · The Avatar vanishes and strikes from behind."]],[["narr","PHASE 4 · The red wand fires barrage after barrage."]],[["avatar","Soldiers! To me!"],["narr","PHASE 5 · He calls Wrath soldiers."]],[["avatar","Fall, shooter! Fall!"],["narr","PHASE 6 · Meteors rain down."]],[["avatar","I will destroy EVERYTHING!"],["narr","PHASE 7 · The Avatar uses every skill at once."]]],
+ down:[["avatar","No... not... yet..."],["narr","The Avatar falls to one knee. His red aura flares and the air is torn open. Two figures rise from the ground."],["avatar","Forest. Storm. Come to me. Give me what the Root gave you."],["narr","The Spirit of the Forest and the Monarch of the Storm rise, blank-eyed, and are pulled into the Avatar. Three figures become one."],["avatar","I am... the ROOT... OF ALL NATURE!"]],
+ r2:[["narr","PHASE 2 · The red fades a little."]],r3:[["narr","PHASE 3 · Leaves bloom across the Root's body."]],r4:[["narr","PHASE 4 · The Root begins to remember itself."]],r5:[["narr","PHASE 5 · The last of the wrath burns away."]],
+ end:[["narr","The Root of All Nature screams, and its red light bursts apart. Roots, leaves and lightning fall to the ground as light."],["narr","The red sky above the castle cracks open. Blue pours in. A SUNRISE rises over the broken castle."],["glass","It's over."],["forest","...I am free. I remember my name.","Forest Seeker"],["storm","The sky... it's so quiet. Thank you.","Storm Finder"],["narr","THE END. Forest Seeker and Storm Finder have joined your index."],["narr","LEGENDARY SKIN BUNDLES UNLOCKED: Spirit of the Forest (for Forest Seeker) and Monarch of the Storm (for Storm Finder)."]]};
+const LT10={1001:"Castle Gate",1002:"Outer Court",1003:"Barracks",1004:"Armory",1005:"Dungeon",1006:"Gallery",1007:"Ramparts",1008:"Spire Stairs",1009:"Throne Room",1010:"Root of All Nature"};
+const CAP10={1003:"medic",1005:"warp",1007:"flame"};
+{const pal=[0x1a0508,0x2a1218,0x5a1a2a,0x8a2a3a];
+ for(let i=1;i<=8;i++){const n=1000+i,m=mkMM(n,{N:8+Math.floor(i/2),C:11,seed:120+i,col:pal});m.name=LT10[n];m.desc="Chapter 10";m.zones=[[LT10[n],-m.half,-m.half,m.half*2,m.half*2,0x3a1a22]];MAPS.push(m)}
+ const mk=(n,half,sky,fl,wl,boxes)=>Object.assign({},MAPS[0],{variant:"camp",mode:"ko",camp:n,name:LT10[n],desc:"Chapter 10",sky,floor:fl,wall:wl,cover:0x8a2a3a,half,spawn:half-4,noMirror:true,boxes,bars:[],ramps:[],ice:[],caps:[],zones:[[LT10[n],-half,-half,half*2,half*2,0x3a1a22]],cellsAt:[],start:[0,half-8],exit:[0,-90]}),
+  wall=h=>[[0,-h,h*2,3,10],[0,h,h*2,3,10],[-h,0,3,h*2,10],[h,0,3,h*2,10]];
+ MAPS.push(mk(1009,40,0x1a0508,0x2a1218,0x5a1a2a,wall(40).concat([[-14,-8,2.4,2.4,8],[14,-8,2.4,2.4,8],[-14,10,2.4,2.4,8],[14,10,2.4,2.4,8]])));
+ MAPS.push(mk(1010,48,0x2a0a0a,0x2a1a1a,0x5a1a1a,wall(48).concat([[-20,-16,3,3,3],[20,-16,3,3,3],[-20,12,3,3,3],[20,12,3,3,3],[0,-8,3,3,1.3]])))}
+function tint10(g,c,k){g.m.g.traverse(o=>{if(o.material&&o.material.color){o.material=o.material.clone();o.material.color.lerp(new THREE.Color(c),k)}})}
+function mkWG(hm,ch){const g=mkGuard(ch||"gunner",hm,false);g.name="Wrath Guard";tint10(g,0x8a1a2a,0.35);return g}
+function shieldPick(){const p=openSpot(0,false),m=new THREE.Mesh(new THREE.OctahedronGeometry(0.55),new THREE.MeshBasicMaterial({color:0x40a8ff}));m.position.set(p.x,1.1,p.z);world.add(m);CG.sps.push({x:p.x,z:p.z,m,got:false})}
+function avatarFighter(){
+ const f=makeFighter(1,0,"gunner");spawn(f);f.boss=true;f.avt=true;f.name="Avatar of the Wrath";f.maxHp=7000;f.hp=7000;f.pos.set(0,0,-20);f.yaw=0;fighters.push(f);CG.boss=f;
+ f.m.g.scale.setScalar(1.45);tint10(f,0x2a0a10,0.8);
+ const bm=c=>new THREE.MeshBasicMaterial({color:c}),add=(m,x,y,z)=>{m.position.set(x,y,z);f.m.g.add(m)};
+ const claw=new THREE.Mesh(new THREE.ConeGeometry(0.22,1.2,5),bm(0xff2020));claw.rotation.x=Math.PI/2;add(claw,0.7,1.6,0.9);
+ const wand=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2,5),bm(0xff4040));add(wand,-0.8,1.8,0.4);
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),bm(0xff1010));add(orb,-0.8,2.9,0.4);return f}
+function rootFighter(){
+ const f=makeFighter(1,0,"gunner");spawn(f);f.boss=true;f.root=true;f.name="Root of All Nature";f.maxHp=8000;f.hp=8000;f.pos.set(0,0,-20);f.yaw=0;fighters.push(f);CG.boss=f;
+ f.m.g.scale.setScalar(1.7);const bm=(c)=>new THREE.MeshBasicMaterial({color:c}),add=(m,x,y,z)=>{m.position.set(x,y,z);f.m.g.add(m);return m};
+ f.cr=[];for(let i=0;i<7;i++){const a=(i-3)/3*1.1,c=add(new THREE.Mesh(new THREE.ConeGeometry(0.16,0.9,5),bm(0xffffff)),Math.sin(a)*0.8,3.7+Math.cos(a)*0.2,0);c.rotation.z=-a;f.cr.push(c)}
+ f.th=[];for(let i=0;i<8;i++){const a=i/8*6.283,c=add(new THREE.Mesh(new THREE.ConeGeometry(0.12,1.0,4),bm(0xffffff)),Math.cos(a)*1.0,0.45,Math.sin(a)*1.0);c.rotation.z=Math.cos(a)*1.2;c.rotation.x=Math.sin(a)*1.2;f.th.push(c)}
+ f.ring=add(new THREE.Mesh(new THREE.TorusGeometry(2.1,0.1,6,24),bm(0xffffff)),0,2.2,-0.3);f.body0=[];f.m.g.traverse(o=>{if(o.material&&o.material.color){o.material=o.material.clone();f.body0.push(o)}});
+ rootLook(f,0);return f}
+function rootLook(f,t){/* t 0 = red wrath, 1 = the light one */
+ const lerp=(a,b)=>new THREE.Color(a).lerp(new THREE.Color(b),t);
+ for(const o of f.body0){if(o.geometry&&o.geometry.type==="ConeGeometry"||o.geometry&&o.geometry.type==="TorusGeometry")continue;o.material.color.copy(lerp(0x2a0a10,0xd8c890))}
+ f.cr.forEach((c,i)=>c.material.color.copy(lerp(0xff2a2a,i%2?0x7cdc5a:0xf4fff0)));
+ f.th.forEach(c=>c.material.color.copy(lerp(0x701018,0xa070ff)));f.ring.material.color.copy(lerp(0xff1010,0xff90f0))}
+function skyDawn(){
+ scene.background=new THREE.Color(0x8fd0ff);scene.fog=new THREE.Fog(0xcfeaff,60,300);
+ if(!CG.sun){const s=new THREE.Mesh(new THREE.SphereGeometry(9,20,14),new THREE.MeshBasicMaterial({color:0xffd070,fog:false}));s.position.set(0,-4,-150);world.add(s);CG.sun=s;const h=new THREE.Mesh(new THREE.SphereGeometry(16,20,14),new THREE.MeshBasicMaterial({color:0xffe9b0,transparent:true,opacity:0.35,fog:false}));h.position.copy(s.position);world.add(h);CG.sun2=h}}
+function giveLegends(){
+ try{const SK=GA.SK,OWN=GA.OWN();
+  const add=(nm,ch,c1,c2)=>{let i=SK.findIndex(x=>x[0]===nm);if(i<0){i=SK.length;SK.push([nm,"legendary",0,c1,c2])}
+   OWN["char:"+ch+":"+i]=1;for(const c of["gun","tracer","crown","burst"])OWN[c+":"+i]=1;return i};
+  add("Spirit of the Forest","forest",0x2f7a3a,0xd7ff6a);add("Monarch of the Storm","storm",0xe8e0c0,0xc890ff);GA.sv()}catch(e){}
+ for(const c of["forest","storm"])if(!CP.healed.includes(c))CP.healed.push(c);save()}
+window.giveLegends=giveLegends;
+function buildC10(n){
+ const st=n-1000,X=map.exit;
+ CG.exit=mkRing(X,0xff3030);CG.exitOpen=false;CG.shot=0;CG.heat=0;CG.nr=0;CG.hz=[];CG.las=[];CG.boss=null;CG.roots=[];CG.pads=[];CG.shs=[];CG.cams=[];CG.notes=[];CG.sps=[];CG.eru=0;CG.ph=0;CG.bp=0;CG.rs=8;CG.bt=4;CG.st6=false;CG.wrath=false;CG.mir=null;CG.ghost=null;CG.alt=null;CG.capt=null;CG.pr=null;CG.pst=0;CG.cl=6;CG.mt=5;CG.hm=9;CG.dn=0;CG.sun=null;me.hz9=1;
+ CG.shd=CG.shd||0;if(st<=8&&n===1001)CG.shd=0;
+ if(!CP.abil.includes("c"))CP.abil.push("c");
+ const e7=document.getElementById("c7w");if(e7)e7.style.display="none";
+ CP.c10.seen=CP.c10.seen||{};
+ if(st<=8){
+  for(let i=0;i<7+Math.floor(st*1.3);i++){const g=mkWG(2.6+0.2*st,["gunner","ninja","seeker"][i%3]);g.patrol=true;g.home=g.pos.clone();g.hunt=22}
+  for(let i=0;i<3;i++)addCrate();for(let i=0;i<2;i++)shieldPick();
+  if(CAP10[n]){const p=openSpot(24,true),ch=CAP10[n],m=makeModel(0,ch);hideItems(m);m.g.position.set(p.x,0,p.z);world.add(m.g);CG.capt={x:p.x,z:p.z,m:m,ch,got:false}}
+ }else if(st===9){CG.exit.visible=false;CG.av=avatarModel();CG.av.g.position.set(0,0,-20);CG.av.g.rotation.y=0;world.add(CG.av.g);const th=new THREE.Mesh(new THREE.BoxGeometry(3,2.6,2),new THREE.MeshBasicMaterial({color:0x4a1018}));th.position.set(0,1.3,-24);world.add(th)}
+ else{CG.exit.visible=false;CG.pause=false;rootFighter()}
+ ui();
+ const first=!CP.c10.seen[st];CP.c10.seen[st]=true;CP.c10.intro=true;save();
+ if(st===10){/* boss spawns active; show opening dialogue lines */dlg(C10.down.slice(2),()=>{CG.ph=4;CG.bp=1;CG.bt=3},true);CG.boss.name="Root of All Nature"}
+ else dlg(first?(st===1?C10.s1:st<9?C10.sf:C10.s9):[["narr","WRATH CASTLE · "+LT10[n]]],null,false)}
+function takeCapt10(){
+ const c=CG.capt;if(!c||c.got||Math.hypot(me.pos.x-c.x,me.pos.z-c.z)>3.5)return false;
+ c.got=true;world.remove(c.m.g);CP.pris=(CP.pris||0)+1;save();const f=allyAdd(c.ch,CG.allies.length);f.name="Prisoner";f.pos.set(c.x,0,c.z);
+ dlg([["glass","You are free. Stay behind me."],["narr","Prisoner freed ("+CP.pris+" so far). They fight beside you."]]);return true}
+window.takeCapt10=takeCapt10;
+function strike10(p,t,r,d,col,nm){hazard(p,t,r,d,col||0xff3030,nm||"Wrath Strike");setTimeout(()=>{try{bolt9(p)}catch(e){}},t*1000-20)}
+function c10Step(dt){
+ const st=CG.n-1000,X=map.exit;
+ if(CG.hz&&CG.hz.length)hazTick(dt);
+ if(st<=8){
+  for(const s of CG.sps){if(s.got)continue;if(Math.hypot(me.pos.x-s.x,me.pos.z-s.z)<2){s.got=true;world.remove(s.m);CG.shd=Math.min(100,CG.shd+50);callout("SHIELD +50 ("+CG.shd+")",true);sound(800,0.2,"sine",0.1,me.pos)}else s.m.rotation.y+=dt*2}
+  const left=fighters.filter(f=>f.guard&&f.alive).length;if(left<=2&&!CG.exitOpen){CG.exitOpen=true;CG.exit.material.color.setHex(0x40ff80);callout("THE STAIRS ARE CLEAR",true)}
+  if(CG.exitOpen&&me.alive&&!CG.done&&Math.hypot(me.pos.x-X[0],me.pos.z-X[1])<2.6){CG.done=true;me.hp=me.maxHp;startFloor(CG.n+1)}
+  return}
+ if(st===9){
+  if(CG.ph===0&&me.alive&&me.pos.z<-4){CG.ph=1;me.hp=me.maxHp;dlg(C10.talk,()=>{
+   if(CG.av)world.remove(CG.av.g);CG.av=null;avatarFighter();CG.bp=1;CG.bt=3;CG.cl=6;CG.mt=7;CG.hm=10;CG.rs=12;CG.pt=12;CG.ph=4;CG.fall=1;ringFx(new V3(0,0.5,-20),0xff2020,14,1);try{sound(60,1.2,"sawtooth",0.16)}catch(e){}},true)}
+  else if(CG.ph===4){
+   const b=CG.boss;
+   if(b&&b.alive){
+    if(CG.pst>0){CG.pst-=dt;b.stunT=Math.max(b.stunT||0,0.3)}
+    const bp=Math.min(7,1+Math.floor((1-b.hp/b.maxHp)*7));
+    if(bp>CG.bp){CG.bp=bp;CG.ph=5;dlg(C10.ph[bp],()=>{CG.ph=4})}
+    const k=CG.bp,sp=1-0.06*k,pp=me.pos.clone().setY(0);
+    CG.bt-=dt;if(CG.bt<=0){CG.bt=4.4*sp;strike10(pp,1.1,3.4,26,0xff3030,"Wrath Slam")}
+    if(k>=2){CG.cl-=dt;if(CG.cl<=0){CG.cl=8*sp;hazard(b.pos.clone().setY(0),1.0,8,30,0xff5050,"Claw Sweep")}}
+    if(k>=3){CG.tp=(CG.tp||14)-dt;if(CG.tp<=0){CG.tp=14*sp;const a=me.yaw;b.pos.set(me.pos.x+Math.sin(a)*3,0,me.pos.z+Math.cos(a)*3);ringFx(b.pos,0xff2020,4,0.4);callout("THE AVATAR TELEPORTS BEHIND YOU",true)}}
+    if(k>=4){CG.wb=(CG.wb||7)-dt;if(CG.wb<=0){CG.wb=9*sp;for(let i=0;i<3;i++)strike10(pp.clone().add(new V3((Math.random()-0.5)*12,0,(Math.random()-0.5)*12)),0.9+i*0.2,3,22,0xff1010,"Red Wand")}}
+    if(k>=5){CG.rs-=dt;if(CG.rs<=0){CG.rs=14;if(fighters.filter(f=>f.guard&&f.alive).length<4){for(let i=0;i<2;i++){const g=mkWG(2.6,"seeker");g.hunt=999;g.patrol=false;const p=openSpot(10,false);g.pos.set(p.x,0,p.z)}callout("WRATH SOLDIERS ARRIVE",true)}}}
+    if(k>=6){CG.mt-=dt;if(CG.mt<=0){CG.mt=11*sp;for(let i=0;i<5;i++)strike10(new V3((Math.random()-0.5)*50,0,(Math.random()-0.5)*50-6),1.2+i*0.15,4.2,30,0xff7a20,"Meteor")}}
+    /* parry attack */
+    CG.pt-=dt;if(CG.pt<=0&&!CG.pr){CG.pt=Math.max(7,13-k);CG.pr={t:1.5};ringFx(b.pos,0xffffff,6,1.5);callout("PARRY! Use the Shard (C) just before it hits",true);try{sound(300,1.2,"sine",0.12,b.pos)}catch(e){}}
+    if(CG.pr){CG.pr.t-=dt;if(CG.pr.t<=0){CG.pr=null;if(me.blockT>2.0&&me.alive){CG.pst=4;callout("PARRIED! The Avatar is stunned",true);ringFx(b.pos,0xffffff,10,0.6);try{sound(1500,0.4,"sine",0.14,b.pos)}catch(e){}}else{damage(me,38,null,"Wrath Blast");callout("YOU WERE HIT. Parry with C",false)}}}
+   }else if(b&&!b.alive){CG.ph=6;CG.hz=[];CG.pr=null;for(const f of fighters)if(f.guard&&f.alive)damage(f,99999,me,"Shatter");me.hp=me.maxHp;
+    dlg(C10.down.slice(0,2),()=>startFloor(1010),true)}}
+  return}
+ /* Root of All Nature */
+ if(CG.ph===4){
+  const b=CG.boss;
+  if(b&&b.alive){
+   const bp=Math.min(5,1+Math.floor((1-b.hp/b.maxHp)*5));
+   if(bp>CG.bp){CG.bp=bp;rootLook(b,(bp-1)/4);CG.ph=5;dlg(C10["r"+bp],()=>{CG.ph=4})}
+   const k=CG.bp,sp=1-0.07*k,pp=me.pos.clone().setY(0);
+   b.ring.rotation.z+=dt*2;
+   CG.bt-=dt;if(CG.bt<=0){CG.bt=3.6*sp;strike10(pp,1.0,3.2,26,0xffe14d,"Lightning");if(k>=3)strike10(pp.clone().add(new V3((Math.random()-0.5)*14,0,(Math.random()-0.5)*14)),1.0,3.2,26,0xffe14d,"Lightning")}
+   CG.cl-=dt;if(CG.cl<=0){CG.cl=6.5*sp;hazard(pp.clone(),1.2,3.4,28,0x6a3a16,"Root Slam");if(k>=2)hazard(b.pos.clone().setY(0),1.1,9,32,0xc890ff,"Thunderclap")}
+   if(k>=2){CG.tp=(CG.tp||12)-dt;if(CG.tp<=0){CG.tp=12*sp;for(let i=0;i<4;i++)strike10(pp.clone().add(new V3((Math.random()-0.5)*16,0,(Math.random()-0.5)*16)),1.0+i*0.15,3.2,24,0x66ff44,"Spore Burst")}}
+   if(k>=3){CG.rs-=dt;if(CG.rs<=0){CG.rs=13;if(fighters.filter(f=>f.guard&&f.alive).length<4){for(let i=0;i<2;i++){const g=mkWG(2.8,"seeker");g.name="Root Soldier";g.hunt=999;g.patrol=false;const p=openSpot(10,false);g.pos.set(p.x,0,p.z)}callout("ROOT SOLDIERS RISE",true)}}}
+   if(k>=4){CG.mt-=dt;if(CG.mt<=0){CG.mt=10*sp;for(let i=0;i<5;i++)strike10(new V3((Math.random()-0.5)*54,0,(Math.random()-0.5)*54-4),1.2+i*0.15,4.2,30,0xff7a20,"Meteor")}}
+   if(k>=5){CG.wb=(CG.wb||6)-dt;if(CG.wb<=0){CG.wb=7;for(let i=0;i<4;i++)strike10(pp.clone().add(new V3((Math.random()-0.5)*12,0,(Math.random()-0.5)*12)),0.9+i*0.15,3,24,0xff3030,"Wrath Bolt")}}
+  }else if(b&&!b.alive){CG.ph=7;CG.hz=[];for(const f of fighters)if(f.guard&&f.alive)damage(f,99999,me,"Shatter");me.hp=me.maxHp;CG.dn=0;
+   dlg(C10.end.slice(0,3),()=>{skyDawn();CG.dn=1;CG.dt=3.5},true)}}
+ if(CG.dn===1){CG.dt-=dt;if(CG.sun&&CG.sun.position.y<22)CG.sun.position.y+=dt*5,CG.sun2.position.y=CG.sun.position.y;if(CG.dt<=0){CG.dn=2;giveLegends();dlg(C10.end.slice(3),()=>{CP.c10.done=true;CP.c10.st=1;save();CG.on=false;toMenu();setTimeout(openMenu,300)},true)}}
+}
+
 function allyAdd(ch,i){
  const f=makeFighter(0,i+1,ch);spawn(f);f.ally=true;f.name=cn(ch);f.pos.set(me.pos.x+1.5+i,0,me.pos.z-1);fighters.push(f);CG.allies.push(f);return f}
 /* ---------- chapter flow ---------- */
 function startFloor(n){
- if(n>200)CP.c3.st=n-200;else if(n>100)CP.c2.st=n-100;else CP.floor=n;save();const i=MAPS.findIndex(m=>m.camp===n);
- pickMode="camp";state.mapPick=i;state.char="glass";diffIdx=n>200?2:n>100?(n>101?2:1):Math.min(2,Math.floor((n-1)/4));
+ if(n>=1000)CP.c10.st=n-1000;else if(n>=900)CP.c9.st=n-900;else if(n>=800)CP.c8.st=n-800;else if(n>=700)CP.c7.st=n-700;else if(n>=600)CP.c6.st=n-600;else if(n>400)CP.c5.st=n-500;else if(n>300)CP.c4.st=n-300;else if(n>200)CP.c3.st=n-200;else if(n>100)CP.c2.st=n-100;else CP.floor=n;save();const i=MAPS.findIndex(m=>m.camp===n);
+ pickMode="camp";state.mapPick=i;state.char="glass";diffIdx=n>=1000?2:n>=900?2:n>=800?2:n>=700?2:n>=600?2:n>400?2:n>300?2:n>200?2:n>100?(n>101?2:1):Math.min(2,Math.floor((n-1)/4));
  closeMenu();if(window.HOME){HOME.wizard=false;HOME.hide()}
  play(true)}
 function floorDone(){
  if(CG.done)return;CG.done=true;
  const n=CG.n;me.hp=me.maxHp;
- if(n<10)dlg([["glass","Floor "+n+" cleared. The stairs lead up."]],()=>startFloor(n+1));
+ if(n<10)dlg([["glass","Floor "+n+" cleared. The stairs lead up."],["avatar",AVC[n]]],()=>startFloor(n+1));
  else{
   const av=avatarModel();av.g.position.set(EXIT[0]-8,0,EXIT[1]+8);av.g.rotation.y=Math.PI*0.75;world.add(av.g);CG.av=av;const ax=av.g.position.x-me.pos.x,az=av.g.position.z-me.pos.z;me.yaw=Math.atan2(-ax,-az);me.pitch=0;
   dlg(ENDING,()=>{CP.done=true;CP.floor=1;save();CG.on=false;toMenu();setTimeout(openMenu,300)},true)}
@@ -4022,24 +4776,28 @@ function bossDown(){
  for(const k of ABIL[n]||[])if(!CP.abil.includes(k))CP.abil.push(k);
  if(!CP.healed.includes(b[0]))CP.healed.push(b[0]);
  save();
- dlg([[b[0],HEAL[b[0]],b[1]],["narr",(ABIL[n]||[]).map(k=>"Ability "+k.toUpperCase()).join(" + ")+" unlocked. "+cn(b[0])+" was healed and added to your index."]]);
+ dlg([[b[0],HEAL[b[0]],b[1]],["narr",(ABIL[n]||[]).map(k=>"Ability "+k.toUpperCase()).join(" + ")+" unlocked. "+cn(b[0])+" was healed and added to your index."],["avatar","Careless. That one was my best. I will not break so easily."]]);
 }
 function cellFree(){
+ if(CG.cell.pris)return pFree();
  const c=CG.cell;c.free=true;CG.keys--;solids.splice(solids.indexOf(c.sol),1);world.remove(c.gate);buildNav();world.remove(c.cap);
  if(!CP.freed.includes(c.ch))CP.freed.push(c.ch);if(!CP.healed.includes(c.ch))CP.healed.push(c.ch);save();
  const f=allyAdd(c.ch,CG.allies.length);f.pos.set(c.x,0,c.z-1);
- dlg([[c.ch,FREE[c.ch]],["narr",cn(c.ch)+" joined you and was added to your index."]]);
+ dlg([[c.ch,FREE[c.ch]],["narr",cn(c.ch)+" joined you and was added to your index."],["avatar",["Stealing from me? I will remember that.","Another empty cell. You are costing me.","Keep them. They will break again."][Math.floor(Math.random()*3)]]]);
 }
 function alarm(){
- if(CG.alarm)return;CG.alarm=true;callout("ALARM · "+ALARMQ[Math.floor(Math.random()*ALARMQ.length)],true);sound(120,0.8,"sawtooth",0.12);
+ if(CG.alarm)return;CG.alarm=true;{const q=ALARMQ[Math.floor(Math.random()*ALARMQ.length)];callout("ALARM · "+q,true);avSay(q)}sound(120,0.8,"sawtooth",0.12);
  const o=el.querySelector("#cpobj");o.classList.add("al");
  for(let i=0;i<2+Math.floor(CG.n/3);i++){if(fighters.filter(f=>f.guard&&f.alive).length>14)break;const g=mkGuard(["gunner","ninja"][i%2],1+CG.n*0.08,false);const p=openSpot(30,false);g.pos.set(p.x,0,p.z)}
 }
 /* ---------- gates ---------- */
-const ab23=ability;ability=function(f,k){if(CG.on&&CG.fly)return false;if(CG.on&&f===me&&!CP.abil.includes(k)){if(!ab23.n||performance.now()-ab23.n>1500){ab23.n=performance.now();say23("LOCKED","Defeat a floor boss to unlock abilities")}return false}return ab23(f,k)};
+const dm4=damage;damage=function(v,a,b,h,x){if(CG.on&&CG.n>=1000){if(v===me&&CG.shd>0&&a>0){const ab=Math.min(CG.shd,a);CG.shd-=ab;a=Math.max(0.01,a-ab)}if(v&&v.avt&&b===me)a*=CG.pst>0?1.6:0.3;if(v&&v.root&&b===me)a*=0.3}if(CG.on&&CG.wrath&&b===me&&v!==me)a*=1.25;if(CG.on&&v&&v.molten&&b===me&&h!=="Frozen Bow")a*=0.12;return dm4(v,a,b,h,x)};
+const ab23=ability;ability=function(f,k){if(CG.on&&CG.fly)return false;if(CG.on&&CG.st6&&f===me&&CP.abil.includes(k))CG.shot=1.5;if(CG.on&&f===me&&!CP.abil.includes(k)){if(!ab23.n||performance.now()-ab23.n>1500){ab23.n=performance.now();say23("LOCKED","Defeat a floor boss to unlock abilities")}return false}return ab23(f,k)};
 const say23=(t,s)=>{if(window.callout)callout(t+(s?" · "+s:""),false)};
 const fr23=fire;fire=function(f){
  if(CG.on&&CG.fly)return;
+ if(CG.on&&CG.n===303&&f===me&&(f.fireCd||0)<=0)stunTry();
+ if(CG.on&&CG.st6&&f===me&&(f.fireCd||0)<=0)CG.shot=1.2;
  if(CG.on&&f===me&&CP.weapon!=="pistol"&&WPN()[CP.weapon]){const w=WPN()[CP.weapon];if(f.fireCd>0||!f.alive)return;f.fireCd=w.cd;f.recoil=0.3;sound(w.s[0],w.s[1],"square",0.06,f.pos);for(let i=0;i<w.p;i++)gunShot(f,w.d,w.sp,w.n);return}
  return fr23(f)};
 function steer(f,inp,dt,tgt,stop){
@@ -4050,16 +4808,17 @@ function steer(f,inp,dt,tgt,stop){
  const l=Math.hypot(wx,wz)||1;inp.x=wx/l;inp.z=wz/l;f.yaw=Math.atan2(-wx,-wz);inp.sprint=d>14}
 const th23=think;think=function(f,dt){
  if(!CG.on)return th23(f,dt);
- if(f.camera)return NOK();
+ if(f.camera||f.jump)return NOK();
  const inp=th23(f,dt),a=f.ai;
  const hunting=CG.alarm||(f.hunt&&Math.hypot(me.pos.x-f.pos.x,me.pos.z-f.pos.z)<f.hunt);
- if(f.guard&&!hunting&&!a.target&&!(a.hurt>0)){inp.x=inp.z=0;inp.sprint=false}
- else if(f.guard&&!a.target)steer(f,inp,dt,me.pos,3);
+ if(f.guard&&f.patrol&&!hunting&&!a.target&&!(a.hurt>0)){const p=f.pp;if(!p||Math.hypot(f.pos.x-p.x,f.pos.z-p.z)<1.5||CG.t>f.ppT){for(let k=0;k<8;k++){const q=new V3(f.home.x+(Math.random()*2-1)*14,0,f.home.z+(Math.random()*2-1)*14);if(!collides(q,1.2)){f.pp=q;break}}f.ppT=CG.t+8}inp.x=inp.z=0;if(f.pp)steer(f,inp,dt,f.pp,1.2);inp.sprint=false}
+ else if(f.guard&&!hunting&&!a.target&&!(a.hurt>0)){inp.x=inp.z=0;inp.sprint=false}
+ else if(f.guard&&!a.target)steer(f,inp,dt,f.sol?solTarget(f):me.pos,f.sol?1.2:3);
  else if(f.ally&&!a.target)steer(f,inp,dt,me.pos,6);
  return inp};
 const e23=endRound;endRound=function(w){
  if(!CG.on)return e23(w);
- if(w===1&&!CG.dead){CG.dead=3;callout("CAPTURED · retrying the floor",true)}};
+ if(w===1&&!CG.dead){CG.dead=3;callout("CAPTURED · retrying the floor",true);avSay("Again. You can do better than that.")}};
 const nm23=newMatch;newMatch=function(){
  CG.on=false;nm23();
  if(map.camp)buildFloor();
@@ -4069,9 +4828,36 @@ const hud23=updateHud;updateHud=function(dt){
  hud23(dt);
  if(!CG.on)return;
  const g=fighters.filter(f=>f.guard&&f.alive).length,cams=CG.cams.filter(c=>c.f.alive).length;
- const c2=CG.n>100,c3=CG.n>200;html($("#sb"),""+(c2?CG.n%100:CG.n));html($("#sr"),""+g);html($("#clock"),`${c2?"S"+(CG.n%100):"F"+CG.n}<small>CHAPTER ${c3?3:c2?2:1} · ${CP.weapon==="pistol"?"PISTOL":(WPN()[CP.weapon]||{n:"PISTOL"}).n.toUpperCase()}</small>`);html($("#pb"),"");html($("#pr"),"");
+ const c2=CG.n>100,c3=CG.n>200;html($("#sb"),""+(c2?CG.n%100:CG.n));html($("#sr"),""+g);html($("#clock"),`${c2?"S"+(CG.n%100):"F"+CG.n}<small>CHAPTER ${CG.n>=1000?10:CG.n>=900?9:CG.n>=800?8:CG.n>=700?7:CG.n>=600?6:CG.n>400?5:CG.n>300?4:c3?3:c2?2:1} · ${CP.weapon==="pistol"?"PISTOL":(WPN()[CP.weapon]||{n:"PISTOL"}).n.toUpperCase()}</small>`);html($("#pb"),"");html($("#pr"),"");
  const o=el.querySelector("#cpobj");o.style.display="block";
  for(const c of $("#abil").children){let k="";for(const e of c.querySelectorAll("*"))if(/^[QFZXCV]$/.test(e.textContent)&&!e.children.length){k=e.textContent.toLowerCase();break}c.style.opacity=k&&!CP.abil.includes(k)?"0.28":""}
+ if(CG.n>=1000){const st=CG.n-1000,left=fighters.filter(f=>f.guard&&f.alive).length;
+  let t=st<=8?"Climb: floor "+st+" of 8 · guards left "+left+(CG.exitOpen?" · STAIRS OPEN":""):st===9?(CG.ph===0?"Walk to the throne":CG.ph>=4?(CG.boss&&CG.boss.alive?"Defeat the Avatar of the Wrath · Phase "+CG.bp+"/7"+(CG.pst>0?" · STUNNED":""):"..."):""):(CG.boss&&CG.boss.alive?"Defeat the Root of All Nature · Phase "+CG.bp+"/5":"The Root falls silent");
+  if(CG.shd>0)t+=" · SHIELD "+Math.round(CG.shd);
+  o.textContent=t;o.classList.toggle("al",false);return}
+ if(CG.n>=900){const st=CG.n-900,left=fighters.filter(f=>f.guard&&f.alive).length;
+  let t=st===1?"Talk to Olo":st===2?"Cross the hilly forest · dodge the lightning":st<=12?"Climb Floor "+(st-2)+" of 10 · guards left "+left+(CG.exitOpen?" · STAIRS OPEN":""):(CG.ph===0?"Take the book (E)":CG.ph>=4?(CG.boss&&CG.boss.alive?"Defeat the Monarch of the Storm · Phase "+CG.bp+"/5":"The storm falls silent"):"");
+  o.textContent=t;o.classList.toggle("al",false);return}
+ if(CG.n>=800){const st=CG.n-800;
+  let t=st<=5?"Find the entrance · Notes "+CG.nt+"/3 (E, 2 opens the way)"+(CG.exitOpen?" · ENTRANCE OPEN":""):(CG.ph>=4?(CG.boss&&CG.boss.alive?"Defeat the Spirit of the Forest · Phase "+CG.bp+"/3":"The forest falls silent"):"Walk to the altar");
+  o.textContent=t;o.classList.toggle("al",false);return}
+ if(CG.n>=700){const st=CG.n-700,g=fighters.filter(f=>f.guard&&f.alive).length;
+  const nr=CG.nr||0,lvl=nr>=40?"VERY LOUD":nr>=15?"LOUD":nr>=6?"QUIET":"SILENT",al=fighters.filter(f=>f.guard&&f.alive&&f.alertT>0).length,cm=CG.cams.filter(c=>c.f.alive).length;
+  let t=st===1?"Find the way out":st===2?"Use the blue gates to reach the exit":st===3?"Break reflections "+CG.kills+"/10":st===4?"Destroy cameras "+(CG.cams.length-cm)+"/"+CG.cams.length:st===5?"Cross the prism":st===6?"Collect mirror shards "+CG.sh+"/3 (E)":st===7?"Follow the corridor":st===8?(CG.ph>=4?(CG.boss&&CG.boss.alive?"Defeat Wrath Glass":"Reflection shattered"):"Walk up to the giant mirror"):"";
+  if(st<=7&&ST7[CG.n].stealth)t+=" · NOISE: "+lvl+(al?" · "+al+" guards searching":"");
+  if(st===5)t+=" · jump the low beams";
+  o.textContent=t;o.classList.toggle("al",al>0||nr>=15);return}
+ if(CG.n>=600){const st=CG.n-600,g=fighters.filter(f=>f.guard&&f.alive).length;
+  if(st===5){o.textContent=CG.ph>=5?"Follow them through the portal":"Sneak to the end of the hall · do not be heard";o.classList.remove("al");return}
+  const nr=CG.nr||0,lvl=nr>=40?"VERY LOUD":nr>=15?"LOUD":nr>=6?"QUIET":"SILENT",al=fighters.filter(f=>f.guard&&f.alive&&f.alertT>0).length;
+  let hint="";if(st===1&&!CG.exitOpen){const d=Math.hypot(me.pos.x-map.exit[0],me.pos.z-map.exit[1]);hint=" · "+(d>75?"FREEZING":d>48?"COLD":d>30?"WARM":"HOT")}
+  o.textContent=(st===1?"Find the hidden hatch"+hint:"Reach the stairs down")+" · NOISE: "+lvl+(al?" · "+al+" guards searching":"")+(CG.cell&&!CG.cell.free?" · Keys "+CG.keys:"");o.classList.toggle("al",al>0||nr>=15);return}
+ if(CG.n>400){const st=CG.n-500,g=fighters.filter(f=>f.guard&&f.alive).length;
+  if(st===1){const left=Math.max(0,300-CG.rt),mm=Math.floor(left/60),ss=String(Math.floor(left%60)).padStart(2,"0");o.textContent="SURVIVE "+mm+":"+ss+" · Raft "+Math.round(CG.raft)+"% · Leaks "+CG.holes.length+(CG.holes.length?" (E to patch)":"")+" · Soldiers "+g;o.classList.toggle("al",CG.raft<35||CG.holes.length>1);return}
+  const cm=CG.cams.filter(c=>c.f.alive).length;
+  o.textContent=(st===2?"Destroy cameras "+(CG.cams.length-cm)+"/"+CG.cams.length+(CG.exitOpen?" · DOOR OPEN":" · DOOR SEALED"):"RUN to the door behind the waterfall")+" · Stay on the stone"+(CG.alarm5?" · SOLDIERS HUNTING":"");o.classList.toggle("al",!!CG.alarm5);return}
+ if(CG.n>300){const st=CG.n-300,g=fighters.filter(f=>f.guard&&f.alive).length;
+  o.textContent=st===1?"Cross the snowy woods to the cave · Raiders "+g:st===2?(CG.bowTaken?"Bow taken":"Find the Frozen Bow at the far corner (E) · Guards "+g)+" · Watch for icicle rings":st===3?(CG.fl?"RUN":"ESCAPE THE LAVA · turn around and shoot the Avatar to stun him"+(CG.stun>0?" · STUNNED":"")+" · Stuns "+CG.stunN):(CG.boss&&CG.boss.alive?"Defeat the Molten Rock with the Frozen Bow":"Run!");o.classList.toggle("al",st===3&&!CG.fl);return}
  if(CG.n>200){const st=CG.n-200;
   if(CG.fly){const F=CG.fly;o.textContent="GLIDER · Rings "+F.pass+"/"+GN+" · Hull "+"♥".repeat(Math.max(0,F.hp));o.classList.remove("al");return}
   const cm=CG.cams.filter(c=>c.f.alive).length;
@@ -4082,14 +4868,23 @@ const hud23=updateHud;updateHud=function(dt){
 const uc23=updateCamera;updateCamera=function(){uc23();if(CG.on&&CG.fly&&CG.gl){const F=CG.fly,cp=Math.cos(me.pitch),dx=-Math.sin(me.yaw)*cp,dy=Math.sin(me.pitch),dz=-Math.cos(me.yaw)*cp;camera.position.set(F.x-dx*11,F.y+3.4-dy*11,F.z-dz*11);camera.rotation.set(me.pitch*0.6-0.12,me.yaw,0);try{vm.visible=false}catch(e){}}};
 /* ---------- per-frame ---------- */
 const st23=step;step=function(dt){
+ bossBar();
  if(CG.on&&CG.pause)return;
  if(CG.on&&CG.fly&&state.phase==="live"){CG.t+=dt;c3Step(dt);return}
  st23(dt);
  if(!CG.on||state.phase==="over")return;
  CG.t+=dt;
- if(!me.alive&&!CG.dead&&state.phase==="live"){CG.dead=3;callout("CAPTURED · retrying the floor",true)}
+ if(state.phase==="live"&&!CG.pause){CG.tq=(CG.tq===undefined?32:CG.tq)-dt;if(CG.tq<=0){CG.tq=55+Math.random()*30;avSay(AVQ[Math.floor(Math.random()*AVQ.length)])}}
+ if(!me.alive&&!CG.dead&&state.phase==="live"){CG.dead=3;callout("CAPTURED · retrying the floor",true);avSay(["Again. You can do better than that.","Is that all?","Get up. I am not finished with you."][Math.floor(Math.random()*3)])}
  if(CG.dead){CG.dead-=dt;if(CG.dead<=0){CG.dead=0;CG.on=false;startFloor(CG.n)}return}
  if(state.phase!=="live")return;
+ if(CG.n>=1000){c10Step(dt);return}
+ if(CG.n>=900){c9Step(dt);return}
+ if(CG.n>=800){c8Step(dt);return}
+ if(CG.n>=700){c7Step(dt);return}
+ if(CG.n>=600){c6Step(dt);return}
+ if(CG.n>400){c5Step(dt);return}
+ if(CG.n>300){c4Step(dt);return}
  if(CG.n>200){c3Step(dt);return}
  if(CG.n>100){c2Step(dt);return}
  if(CG.av){const u=CG.av.g.userData;for(const [i,c]of u.fl.entries())c.scale.y=0.8+0.4*Math.sin(CG.t*8+i);const p=0.5+0.5*Math.sin(CG.t*4);u.aura.material.opacity=0.12+0.2*p;u.orb.scale.setScalar(0.9+0.4*p);u.halo.material.opacity=0.2+0.3*p}
@@ -4118,11 +4913,17 @@ addEventListener("keydown",e=>{
  if(e.code!=="KeyE"||!CG.on||CG.pause||!me||!me.alive||e.repeat)return;
  const near=(x,z,r)=>Math.hypot(me.pos.x-x,me.pos.z-z)<r;
 if(CG.shardObj&&!CG.shard&&near(CG.shardObj.x,CG.shardObj.z,3.8)){takeShard();return}
+if(CG.bow&&!CG.bowTaken&&near(CG.bow.x,CG.bow.z,3.8)){takeBow();return}
+if(CG.n===501&&repair())return
+if(CG.n===706&&takeShard7())return
+if(CG.n>=801&&CG.n<=805&&takeNote8())return
+if(CG.n>=1000&&takeCapt10())return
+if(CG.n>=900&&CG.n<1000&&(takeBook9()||takeCapt9()))return
  const c=CG.cell;
  if(c&&!c.free&&near(c.x,c.z,4.5)){if(CG.keys>0)cellFree();else say23("LOCKED","The key guard has it, or find a lock pick in a crate");return}
  for(const cr of CG.crates)if(!cr.open&&near(cr.x,cr.z,3)){
   cr.open=true;cr.m.material.color.setHex(0x555555);const r=Math.random();
-  if(r<0.55){const ks=Object.keys(WPN()).filter(k=>k!==CP.weapon);if(ks.length){CP.weapon=ks[Math.floor(Math.random()*ks.length)];save();say23("WEAPON",WPN()[CP.weapon].n)}}
+  if(r<0.55){const ks=Object.keys(WPN()).filter(k=>k!==CP.weapon&&k!=="bow");if(ks.length){CP.weapon=ks[Math.floor(Math.random()*ks.length)];save();say23("WEAPON",WPN()[CP.weapon].n)}}
   else if(r<0.8){CG.keys++;say23("Lock pick","Opens any cell")}else{me.hp=me.maxHp;say23("Medkit","Fully healed")}
   return}
 },true);
@@ -4130,13 +4931,20 @@ if(CG.shardObj&&!CG.shard&&near(CG.shardObj.x,CG.shardObj.z,3.8)){takeShard();re
 function closeMenu(){const m=document.querySelector("#cpm");if(m)m.style.display="none"}
 function openMenu(){
  ui();const m=el.querySelector("#cpm");m.style.display="block";
- const chs=CH.map((c,i)=>`<div class="chn ${i&&!(i===1&&CP.done)&&!(i===2&&CP.c2.done)?"lk":""}" style="border-color:${c[1]};background:${c[2]}"><span style="color:${c[1]};font-size:12px;letter-spacing:.14em">CHAPTER ${i+1}</span><b>${esc(c[0])}</b><small style="color:#9fb4d6">${i===1?(CP.done?(CP.c2.done?"Complete":"Stage "+CP.c2.st+" of 4"):"Finish chapter 1 first"):i===2?(CP.c2.done?(CP.c3.done?"Complete":"Stage "+CP.c3.st+" of 4"):"Finish chapter 2 first"):i?"Coming soon":CP.done?"Complete":"Floor "+CP.floor+" of 10"}</small></div>`).join("");
+ const chs=CH.map((c,i)=>`<div class="chn ${i&&!(i===1&&CP.done)&&!(i===2&&CP.c2.done)&&!(i===3&&CP.c3.done)&&!(i===4&&CP.c4.done)&&!(i===5&&CP.c5.done)&&!(i===6&&CP.c6.done)&&!(i===7&&CP.c7.done)&&!(i===8&&CP.c8.done)&&!(i===9&&CP.c9.done)?"lk":""}" style="border-color:${c[1]};background:${c[2]}"><span style="color:${c[1]};font-size:12px;letter-spacing:.14em">CHAPTER ${i+1}</span><b>${esc(c[0])}</b><small style="color:#9fb4d6">${i===1?(CP.done?(CP.c2.done?"Complete":"Stage "+CP.c2.st+" of 4"):"Finish chapter 1 first"):i===2?(CP.c2.done?(CP.c3.done?"Complete":"Stage "+CP.c3.st+" of 4"):"Finish chapter 2 first"):i===3?(CP.c3.done?(CP.c4.done?"Complete":"Stage "+CP.c4.st+" of 4"):"Finish chapter 3 first"):i===4?(CP.c4.done?(CP.c5.done?"Complete":"Stage "+CP.c5.st+" of 3"):"Finish chapter 4 first"):i===5?(CP.c5.done?(CP.c6.done?"Complete":"Stage "+CP.c6.st+" of 5"):"Finish chapter 5 first"):i===6?(CP.c6.done?(CP.c7.done?"Complete":"Stage "+CP.c7.st+" of 8"):"Finish chapter 6 first"):i===7?(CP.c7.done?(CP.c8.done?"Complete":"Stage "+CP.c8.st+" of 6"):"Finish chapter 7 first"):i===8?(CP.c8.done?(CP.c9.done?"Complete":"Stage "+CP.c9.st+" of 13"):"Finish chapter 8 first"):i===9?(CP.c9.done?(CP.c10.done?"Complete":"Stage "+CP.c10.st+" of 10"):"Finish chapter 9 first"):i?"Coming soon":CP.done?"Complete":"Floor "+CP.floor+" of 10"}</small></div>`).join("");
  m.innerHTML=`<div class="in"><h1>CAMPAIGN</h1><div style="color:#9fb4d6">Single player story. Abilities come from floor bosses. Loot and weapons stay in the campaign.</div><div class="chs">${chs}</div>
- ${CP.done?`<button class="go" id="cp2">${CP.c2.done?"Replay":CP.c2.intro?"Continue":"Start"} Chapter 2 · Jungle Sprawl</button>`:""}${CP.c2.done?`<button class="go" id="cp3">${CP.c3.done?"Replay":CP.c3.intro?"Continue":"Start"} Chapter 3 · Frozen Cliffs</button>`:""}<button class="${CP.done?"":"go"}" id="cpc">${CP.floor>1&&!CP.done?"Continue · Floor "+CP.floor:"Start Chapter 1"}</button>${CP.floor>1||CP.done?'<button id="cpn">New campaign</button>':""}<button id="cpi">Healed &amp; freed index</button><button id="cpb">Back</button><div id="cpx"></div></div>`;
+ ${CP.done?`<button class="go" id="cp2">${CP.c2.done?"Replay":CP.c2.intro?"Continue":"Start"} Chapter 2 · Jungle Sprawl</button>`:""}${CP.c2.done?`<button class="go" id="cp3">${CP.c3.done?"Replay":CP.c3.intro?"Continue":"Start"} Chapter 3 · Frozen Cliffs</button>`:""}${CP.c3.done?`<button class="go" id="cp4">${CP.c4.done?"Replay":CP.c4.intro?"Continue":"Start"} Chapter 4 · Icicle Cave</button>`:""}${CP.c4.done?`<button class="go" id="cp5">${CP.c5.done?"Replay":CP.c5.intro?"Continue":"Start"} Chapter 5 · Sunken Foundry</button>`:""}${CP.c5.done?`<button class="go" id="cp6">${CP.c6.done?"Replay":CP.c6.intro?"Continue":"Start"} Chapter 6 · Infiltration Zone</button>`:""}${CP.c6.done?`<button class="go" id="cp7">${CP.c7.done?"Replay":CP.c7.intro?"Continue":"Start"} Chapter 7 · Mirror Maze</button>`:""}${CP.c7.done?`<button class="go" id="cp8">${CP.c8.done?"Replay":CP.c8.intro?"Continue":"Start"} Chapter 8 · Verdant Forest</button>`:""}${CP.c8.done?`<button class="go" id="cp9">${CP.c9.done?"Replay":CP.c9.intro?"Continue":"Start"} Chapter 9 · Storm Citadel</button>`:""}${CP.c9.done?`<button class="go" id="cp10">${CP.c10.done?"Replay":CP.c10.intro?"Continue":"Start"} Chapter 10 · Wrath Castle</button>`:""}<button class="${CP.done?"":"go"}" id="cpc">${CP.floor>1&&!CP.done?"Continue · Floor "+CP.floor:"Start Chapter 1"}</button>${CP.floor>1||CP.done?'<button id="cpn">New campaign</button>':""}<button id="cpi">Healed &amp; freed index</button><button id="cpb">Back</button><div id="cpx"></div></div>`;
  m.querySelector("#cpc").onclick=()=>startFloor(CP.done?1:CP.floor);
  const b2=m.querySelector("#cp2");if(b2)b2.onclick=()=>{if(CP.c2.done){CP.c2.done=false;CP.c2.st=1}startFloor(100+Math.max(1,CP.c2.st))};
  const b3=m.querySelector("#cp3");if(b3)b3.onclick=()=>{if(CP.c3.done){CP.c3.done=false;CP.c3.st=1}startFloor(200+Math.max(1,CP.c3.st))};
- const nw=m.querySelector("#cpn");if(nw)nw.onclick=()=>{CP={floor:1,abil:[],healed:[],freed:[],weapon:"pistol",intro:false,done:false,c2:{st:1,done:false,shard:false,intro:false},c3:{st:1,done:false,intro:false,seen:{}}};save();openMenu()};
+ const b4=m.querySelector("#cp4");if(b4)b4.onclick=()=>{if(CP.c4.done){CP.c4.done=false;CP.c4.st=1}startFloor(300+Math.max(1,CP.c4.st))};
+ const b5=m.querySelector("#cp5");if(b5)b5.onclick=()=>{if(CP.c5.done){CP.c5.done=false;CP.c5.st=1}startFloor(500+Math.max(1,CP.c5.st))};
+ const b6=m.querySelector("#cp6");if(b6)b6.onclick=()=>{if(CP.c6.done){CP.c6.done=false;CP.c6.st=1}startFloor(600+Math.max(1,CP.c6.st))};
+ const b7=m.querySelector("#cp7");if(b7)b7.onclick=()=>{if(CP.c7.done){CP.c7.done=false;CP.c7.st=1}startFloor(700+Math.max(1,CP.c7.st))};
+ const b8=m.querySelector("#cp8");if(b8)b8.onclick=()=>{if(CP.c8.done){CP.c8.done=false;CP.c8.st=1}startFloor(800+Math.max(1,CP.c8.st))};
+ const b9=m.querySelector("#cp9");if(b9)b9.onclick=()=>{if(CP.c9.done){CP.c9.done=false;CP.c9.st=1}startFloor(900+Math.max(1,CP.c9.st))};
+ const b10=m.querySelector("#cp10");if(b10)b10.onclick=()=>{if(CP.c10.done){CP.c10.done=false;CP.c10.st=1}startFloor(1000+Math.max(1,CP.c10.st))};
+ const nw=m.querySelector("#cpn");if(nw)nw.onclick=()=>{CP={floor:1,abil:[],healed:[],freed:[],weapon:"pistol",intro:false,done:false,c2:{st:1,done:false,shard:false,intro:false},c3:{st:1,done:false,intro:false,seen:{}},c4:{st:1,done:false,intro:false,seen:{}},c5:{st:1,done:false,intro:false,seen:{}},c6:{st:1,done:false,intro:false,seen:{}},c7:{st:1,done:false,intro:false,seen:{}},c8:{st:1,done:false,intro:false,seen:{}},c9:{st:1,done:false,intro:false,seen:{},horse:false},c10:{st:1,done:false,intro:false,seen:{}}};save();openMenu()};
  m.querySelector("#cpb").onclick=closeMenu;
  m.querySelector("#cpi").onclick=()=>{
   const have=new Set(["glass",...CP.healed]);
