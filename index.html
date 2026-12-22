@@ -3792,7 +3792,7 @@ function openSpot(minD,avoidStart){
   if(minD&&Math.hypot(x-me.pos.x,z-me.pos.z)<minD)continue;return p}
  return new V3(0,0,0)}
 function mkGuard(ch,hpMul,keyh){
- const f=makeFighter(1,CG.gi++%5,ch);spawn(f);f.guard=true;f.maxHp=Math.round(f.maxHp*hpMul);f.hp=f.maxHp;f.name=keyh?"Guard (key)":"Guard";f.keyholder=!!keyh;
+ const f=makeFighter(1,CG.gi++%5,ch);spawn(f);f.guard=true;f.maxHp=Math.round(f.maxHp*hpMul);f.hp=f.maxHp;f.name=keyh?"Guard (key)":"Guard";f.keyholder=!!keyh;if(keyh){const mk=new THREE.Mesh(new THREE.OctahedronGeometry(0.28),new THREE.MeshBasicMaterial({color:0xffd23a}));mk.position.set(0,3.1,0);f.m.g.add(mk);f.keyMk=mk}
  const p=openSpot(24,true);f.pos.set(p.x,0,p.z);f.yaw=Math.random()*6.28;fighters.push(f);return f}
 function buildFloor(){
  const n=map.camp;CG.n=n;CG.on=true;CG.pause=false;CG.alarm=false;CG.dead=0;CG.seeT=0;CG.keys=0;CG.exitOpen=false;CG.gi=0;CG.done=false;CG.alT=0;CG.cams=[];CG.crates=[];CG.cell=null;CG.boss=null;CG.bossDone=false;CG.allies=[];CG.t=0;
@@ -4304,6 +4304,7 @@ function buildC6(n){
  dlg(first?C6["s"+st]:[["narr","INFILTRATION ZONE · "+LT6[n]]],null,st===1&&first)}
 function addCrate(){const p=openSpot(0,false);const m=boxMesh(1.1,0.8,1.1,mat(0xe6b422,{emissive:0x332200}),p.x,0.4,p.z,world);CG.crates.push({x:p.x,z:p.z,m,open:false})}
 function c6Step(dt){
+ for(const f of fighters)if(f.keyholder&&!f.alive&&!f.keyGiven){f.keyGiven=true;CG.keys++;say23("Got a cell key","Press E at the cell door")}
  const st=CG.n-600,X=map.exit;
  if(st<=4){stealthTick(dt);if(CG.cams.length)camTick(dt)}
  if(st===1){
@@ -4851,7 +4852,7 @@ const hud23=updateHud;updateHud=function(dt){
   if(st===5){o.textContent=CG.ph>=5?"Follow them through the portal":"Sneak to the end of the hall · do not be heard";o.classList.remove("al");return}
   const nr=CG.nr||0,lvl=nr>=40?"VERY LOUD":nr>=15?"LOUD":nr>=6?"QUIET":"SILENT",al=fighters.filter(f=>f.guard&&f.alive&&f.alertT>0).length;
   let hint="";if(st===1&&!CG.exitOpen){const d=Math.hypot(me.pos.x-map.exit[0],me.pos.z-map.exit[1]);hint=" · "+(d>75?"FREEZING":d>48?"COLD":d>30?"WARM":"HOT")}
-  o.textContent=(st===1?"Find the hidden hatch"+hint:"Reach the stairs down")+" · NOISE: "+lvl+(al?" · "+al+" guards searching":"")+(CG.cell&&!CG.cell.free?" · Keys "+CG.keys:"");o.classList.toggle("al",al>0||nr>=15);return}
+  o.textContent=(st===1?"Find the hidden hatch"+hint:"Reach the stairs down")+" · NOISE: "+lvl+(al?" · "+al+" guards searching":"")+(CG.cell&&!CG.cell.free?" · Keys "+CG.keys+(CG.keys?" (press E at the cell)":" (kill the gold-marked KEY guard)"):"");o.classList.toggle("al",al>0||nr>=15);return}
  if(CG.n>400){const st=CG.n-500,g=fighters.filter(f=>f.guard&&f.alive).length;
   if(st===1){const left=Math.max(0,300-CG.rt),mm=Math.floor(left/60),ss=String(Math.floor(left%60)).padStart(2,"0");o.textContent="SURVIVE "+mm+":"+ss+" · Raft "+Math.round(CG.raft)+"% · Leaks "+CG.holes.length+(CG.holes.length?" (E to patch)":"")+" · Soldiers "+g;o.classList.toggle("al",CG.raft<35||CG.holes.length>1);return}
   const cm=CG.cams.filter(c=>c.f.alive).length;
@@ -4861,9 +4862,9 @@ const hud23=updateHud;updateHud=function(dt){
  if(CG.n>200){const st=CG.n-200;
   if(CG.fly){const F=CG.fly;o.textContent="GLIDER · Rings "+F.pass+"/"+GN+" · Hull "+"♥".repeat(Math.max(0,F.hp));o.classList.remove("al");return}
   const cm=CG.cams.filter(c=>c.f.alive).length;
-  o.textContent=(st===1||st===3?"Destroy cameras "+(CG.cams.length-cm)+"/"+CG.cams.length:st===2?"Defeat the guards · "+g+" left":"Reach the launch pad")+(CG.exitOpen?" · LIFT OPEN":st<4?" · LIFT LOCKED":"")+" · ALT "+alt()+" m"+(CG.cell&&!CG.cell.free?" · Keys "+CG.keys:"")+(CG.alarm?" · ALARM":"");o.classList.toggle("al",!!CG.alarm);return}
+  o.textContent=(st===1||st===3?"Destroy cameras "+(CG.cams.length-cm)+"/"+CG.cams.length:st===2?"Defeat the guards · "+g+" left":"Reach the launch pad")+(CG.exitOpen?" · LIFT OPEN":st<4?" · LIFT LOCKED":"")+" · ALT "+alt()+" m"+(CG.cell&&!CG.cell.free?" · Keys "+CG.keys+(CG.keys?" (press E at the cell)":" (kill the gold-marked KEY guard)"):"")+(CG.alarm?" · ALARM":"");o.classList.toggle("al",!!CG.alarm);return}
  if(CG.n>100){const st=CG.n-100,g2=fighters.filter(f=>f.guard&&f.alive).length;o.textContent=st===1?"Reach the temple gate · Raiders "+g2:st===2?(CG.shard?"Shard taken · reach the sealed door":"Find the red shard"):st===3?(CG.boss&&CG.boss.alive?"Defeat the Temple Guardian":"Guardian defeated"):"ESCAPE "+Math.max(0,Math.ceil(CG.col))+"s · the god is behind you";o.classList.toggle("al",st===4);return}
- o.textContent=(BOSSES[CG.n]?(CG.boss&&CG.boss.alive?"Defeat "+CG.boss.name:"Boss defeated"):"Cameras "+(CG.cams.length-cams)+"/"+CG.cams.length)+(CG.exitOpen?" · STAIRS OPEN":" · STAIRS LOCKED")+(CG.cell&&!CG.cell.free?" · Keys "+CG.keys:"")+(CG.alarm?" · ALARM":"");
+ o.textContent=(BOSSES[CG.n]?(CG.boss&&CG.boss.alive?"Defeat "+CG.boss.name:"Boss defeated"):"Cameras "+(CG.cams.length-cams)+"/"+CG.cams.length)+(CG.exitOpen?" · STAIRS OPEN":" · STAIRS LOCKED")+(CG.cell&&!CG.cell.free?" · Keys "+CG.keys+(CG.keys?" (press E at the cell)":" (kill the gold-marked KEY guard)"):"")+(CG.alarm?" · ALARM":"");
 };
 const uc23=updateCamera;updateCamera=function(){uc23();if(CG.on&&CG.fly&&CG.gl){const F=CG.fly,cp=Math.cos(me.pitch),dx=-Math.sin(me.yaw)*cp,dy=Math.sin(me.pitch),dz=-Math.cos(me.yaw)*cp;camera.position.set(F.x-dx*11,F.y+3.4-dy*11,F.z-dz*11);camera.rotation.set(me.pitch*0.6-0.12,me.yaw,0);try{vm.visible=false}catch(e){}}};
 /* ---------- per-frame ---------- */
