@@ -3792,6 +3792,7 @@ function openSpot(minD,avoidStart){
   if(minD&&Math.hypot(x-me.pos.x,z-me.pos.z)<minD)continue;return p}
  return new V3(0,0,0)}
 function mkGuard(ch,hpMul,keyh){
+ if(CG.n<300){if(ch==="gunner")ch=["ninja","seeker","sun"][(CG.gi||0)%3];hpMul*=0.88}
  const f=makeFighter(1,CG.gi++%5,ch);spawn(f);f.guard=true;f.maxHp=Math.round(f.maxHp*hpMul);f.hp=f.maxHp;f.name=keyh?"Guard (key)":"Guard";f.keyholder=!!keyh;if(keyh){const mk=new THREE.Mesh(new THREE.OctahedronGeometry(0.28),new THREE.MeshBasicMaterial({color:0xffd23a}));mk.position.set(0,3.1,0);f.m.g.add(mk);f.keyMk=mk}
  const p=openSpot(24,true);f.pos.set(p.x,0,p.z);f.yaw=Math.random()*6.28;fighters.push(f);return f}
 function buildFloor(){
