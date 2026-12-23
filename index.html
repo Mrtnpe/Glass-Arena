@@ -3812,7 +3812,7 @@ function buildFloor(){
  if(n>200){me.pos.set(map.start[0],0,map.start[1]);return buildC3(n)}
  if(n>100){me.pos.set(map.start[0],0,map.start[1]);if(n===103){me.pos.set(0,0,32)}return buildC2(n)}
  /* guards, cameras, cell */
- const ng=3+n,chars=["gunner","gunner","ninja","seeker","gunner","sun"];
+ const ng=BOSSES[n]?0:3+n,chars=["gunner","gunner","ninja","seeker","gunner","sun"];
  for(let i=0;i<ng;i++)mkGuard(chars[(i+n)%chars.length],hpMul,i===0&&!!CAPT[n]);
  const nc=2+Math.floor(n/2);
  if(!BOSSES[n]){for(let i=0;i<nc;i++){const f=makeFighter(1,i%5,"glass");spawn(f);f.camera=true;f.name="Camera";f.maxHp=60;f.hp=60;f.m.g.visible=false;const p=openSpot(14,true);f.pos.set(p.x,0,p.z);f.home=f.pos.clone();fighters.push(f);
@@ -4790,7 +4790,7 @@ function cellFree(){
 function alarm(){
  if(CG.alarm)return;CG.alarm=true;{const q=ALARMQ[Math.floor(Math.random()*ALARMQ.length)];callout("ALARM · "+q,true);avSay(q)}sound(120,0.8,"sawtooth",0.12);
  const o=el.querySelector("#cpobj");o.classList.add("al");
- for(let i=0;i<2+Math.floor(CG.n/3);i++){if(fighters.filter(f=>f.guard&&f.alive).length>14)break;const g=mkGuard(["gunner","ninja"][i%2],1+CG.n*0.08,false);const p=openSpot(30,false);g.pos.set(p.x,0,p.z)}
+ for(let i=0;i<(CG.n<=10&&BOSSES[CG.n]?0:2+Math.floor(CG.n/3));i++){if(fighters.filter(f=>f.guard&&f.alive).length>14)break;const g=mkGuard(["gunner","ninja"][i%2],1+CG.n*0.08,false);const p=openSpot(30,false);g.pos.set(p.x,0,p.z)}
 }
 /* ---------- gates ---------- */
 const dm4=damage;damage=function(v,a,b,h,x){if(CG.on&&CG.n>=1000){if(v===me&&CG.shd>0&&a>0){const ab=Math.min(CG.shd,a);CG.shd-=ab;a=Math.max(0.01,a-ab)}if(v&&v.avt&&b===me)a*=CG.pst>0?1.6:0.3;if(v&&v.root&&b===me)a*=0.3}if(CG.on&&CG.wrath&&b===me&&v!==me)a*=1.25;if(CG.on&&v&&v.molten&&b===me&&h!=="Frozen Bow")a*=0.12;return dm4(v,a,b,h,x)};
