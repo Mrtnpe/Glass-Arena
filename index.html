@@ -3796,7 +3796,7 @@ function rampHp(n){let c,f;
  if(n<=10){c=0;f=(n-1)/9}else if(n<200){c=1;f=(n-101)/3}else if(n<300){c=2;f=(n-201)/3}else if(n<400){c=3;f=(n-301)/3}else if(n<600){c=4;f=(n-501)/2}else if(n<700){c=5;f=(n-601)/4}else if(n<800){c=6;f=(n-701)/6}else if(n<900){c=7;f=(n-801)/4}else if(n<1000){c=8;f=(n-902)/10}else{c=9;f=(n-1001)/7}
  f=Math.max(0,Math.min(1,f));const r=RAMP[c];return r[0]+(r[1]-r[0])*f}
 function mkGuard(ch,hpMul,keyh){
- ch=((CG.gi||0)%2)?"ninja":"glass";hpMul=rampHp(CG.n);
+ if(CG.n<=10)ch=(CG.gi||0)%2?"sun":"ninja";hpMul=rampHp(CG.n);
  const f=makeFighter(1,CG.gi++%5,ch);spawn(f);f.guard=true;f.maxHp=Math.round(f.maxHp*hpMul);f.hp=f.maxHp;f.name=keyh?"Guard (key)":"Guard";f.keyholder=!!keyh;if(keyh){const mk=new THREE.Mesh(new THREE.OctahedronGeometry(0.28),new THREE.MeshBasicMaterial({color:0xffd23a}));mk.position.set(0,3.1,0);f.m.g.add(mk);f.keyMk=mk}
  const p=openSpot(24,true);f.pos.set(p.x,0,p.z);f.yaw=Math.random()*6.28;fighters.push(f);return f}
 function buildFloor(){
@@ -4798,7 +4798,7 @@ function alarm(){
 }
 /* ---------- gates ---------- */
 const dm4=damage;damage=function(v,a,b,h,x){if(CG.on&&CG.n>=1000){if(v===me&&CG.shd>0&&a>0){const ab=Math.min(CG.shd,a);CG.shd-=ab;a=Math.max(0.01,a-ab)}if(v&&v.avt&&b===me)a*=CG.pst>0?1.6:0.3;if(v&&v.root&&b===me)a*=0.3}if(CG.on&&CG.wrath&&b===me&&v!==me)a*=1.25;if(CG.on&&v&&v.molten&&b===me&&h!=="Frozen Bow")a*=0.12;return dm4(v,a,b,h,x)};
-const ab23=ability;ability=function(f,k){if(CG.on&&CG.fly)return false;if(CG.on&&CG.st6&&f===me&&CP.abil.includes(k))CG.shot=1.5;if(CG.on&&f===me&&!CP.abil.includes(k)){if(!ab23.n||performance.now()-ab23.n>1500){ab23.n=performance.now();say23("LOCKED","Defeat a floor boss to unlock abilities")}return false}return ab23(f,k)};
+const ab23=ability;ability=function(f,k){if(f&&f.guard&&f.char==="sun"&&CG.on&&CG.n<=10)return false;if(CG.on&&CG.fly)return false;if(CG.on&&CG.st6&&f===me&&CP.abil.includes(k))CG.shot=1.5;if(CG.on&&f===me&&!CP.abil.includes(k)){if(!ab23.n||performance.now()-ab23.n>1500){ab23.n=performance.now();say23("LOCKED","Defeat a floor boss to unlock abilities")}return false}return ab23(f,k)};
 const say23=(t,s)=>{if(window.callout)callout(t+(s?" · "+s:""),false)};
 const fr23=fire;fire=function(f){
  if(CG.on&&CG.fly)return;
@@ -4884,6 +4884,7 @@ const st23=step;step=function(dt){
  if(!me.alive&&!CG.dead&&state.phase==="live"){CG.dead=3;callout("CAPTURED · retrying the floor",true);avSay(["Again. You can do better than that.","Is that all?","Get up. I am not finished with you."][Math.floor(Math.random()*3)])}
  if(CG.dead){CG.dead-=dt;if(CG.dead<=0){CG.dead=0;CG.on=false;startFloor(CG.n)}return}
  if(state.phase!=="live")return;
+ if(!diff.nerf){const b=DIFFS[diffIdx];diff=Object.assign({},b,{err:b.err*1.6,react:b.react*1.25,nerf:1})}
  if(CG.n>=1000){c10Step(dt);return}
  if(CG.n>=900){c9Step(dt);return}
  if(CG.n>=800){c8Step(dt);return}
