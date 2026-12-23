@@ -3791,8 +3791,12 @@ function openSpot(minD,avoidStart){
   const c=map.cellsAt&&map.cellsAt[0];if(c&&Math.hypot(x-c[0],z-c[1])<9)continue;
   if(minD&&Math.hypot(x-me.pos.x,z-me.pos.z)<minD)continue;return p}
  return new V3(0,0,0)}
+const RAMP=[[0.75,1.3],[1.4,1.65],[1.6,1.9],[1.9,2.2],[2.2,2.4],[2.4,2.8],[2.7,3.1],[3.0,3.4],[3.3,3.7],[3.6,4.2]];
+function rampHp(n){let c,f;
+ if(n<=10){c=0;f=(n-1)/9}else if(n<200){c=1;f=(n-101)/3}else if(n<300){c=2;f=(n-201)/3}else if(n<400){c=3;f=(n-301)/3}else if(n<600){c=4;f=(n-501)/2}else if(n<700){c=5;f=(n-601)/4}else if(n<800){c=6;f=(n-701)/6}else if(n<900){c=7;f=(n-801)/4}else if(n<1000){c=8;f=(n-902)/10}else{c=9;f=(n-1001)/7}
+ f=Math.max(0,Math.min(1,f));const r=RAMP[c];return r[0]+(r[1]-r[0])*f}
 function mkGuard(ch,hpMul,keyh){
- if(CG.n<300){if(ch!=="ninja"&&ch!=="sun")ch=["ninja","sun"][(CG.gi||0)%2];hpMul*=0.88}
+ ch=((CG.gi||0)%2)?"ninja":"glass";hpMul=rampHp(CG.n);
  const f=makeFighter(1,CG.gi++%5,ch);spawn(f);f.guard=true;f.maxHp=Math.round(f.maxHp*hpMul);f.hp=f.maxHp;f.name=keyh?"Guard (key)":"Guard";f.keyholder=!!keyh;if(keyh){const mk=new THREE.Mesh(new THREE.OctahedronGeometry(0.28),new THREE.MeshBasicMaterial({color:0xffd23a}));mk.position.set(0,3.1,0);f.m.g.add(mk);f.keyMk=mk}
  const p=openSpot(24,true);f.pos.set(p.x,0,p.z);f.yaw=Math.random()*6.28;fighters.push(f);return f}
 function buildFloor(){
@@ -4762,7 +4766,7 @@ function allyAdd(ch,i){
 /* ---------- chapter flow ---------- */
 function startFloor(n){
  if(n>=1000)CP.c10.st=n-1000;else if(n>=900)CP.c9.st=n-900;else if(n>=800)CP.c8.st=n-800;else if(n>=700)CP.c7.st=n-700;else if(n>=600)CP.c6.st=n-600;else if(n>400)CP.c5.st=n-500;else if(n>300)CP.c4.st=n-300;else if(n>200)CP.c3.st=n-200;else if(n>100)CP.c2.st=n-100;else CP.floor=n;save();const i=MAPS.findIndex(m=>m.camp===n);
- pickMode="camp";state.mapPick=i;state.char="glass";diffIdx=n>=1000?2:n>=900?2:n>=800?2:n>=700?2:n>=600?2:n>400?2:n>300?2:n>200?2:n>100?(n>101?2:1):Math.min(2,Math.floor((n-1)/4));
+ pickMode="camp";state.mapPick=i;state.char="glass";diffIdx=n<=5?0:n<400?1:2;
  closeMenu();if(window.HOME){HOME.wizard=false;HOME.hide()}
  play(true)}
 function floorDone(){
