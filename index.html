@@ -4766,6 +4766,7 @@ function allyAdd(ch,i){
 /* ---------- chapter flow ---------- */
 function startFloor(n){
  if(n>=1000)CP.c10.st=n-1000;else if(n>=900)CP.c9.st=n-900;else if(n>=800)CP.c8.st=n-800;else if(n>=700)CP.c7.st=n-700;else if(n>=600)CP.c6.st=n-600;else if(n>400)CP.c5.st=n-500;else if(n>300)CP.c4.st=n-300;else if(n>200)CP.c3.st=n-200;else if(n>100)CP.c2.st=n-100;else CP.floor=n;save();const i=MAPS.findIndex(m=>m.camp===n);
+ if(window.__c0===undefined)window.__c0={char:state.char,diff:diffIdx,pm:pickMode};
  pickMode="camp";state.mapPick=i;state.char="glass";diffIdx=n<=5?0:n<400?1:2;
  closeMenu();if(window.HOME){HOME.wizard=false;HOME.hide()}
  play(true)}
@@ -4829,7 +4830,7 @@ const nm23=newMatch;newMatch=function(){
  CG.on=false;nm23();
  if(map.camp)buildFloor();
 };
-const tm23=toMenu;toMenu=function(){if(CG.fly){camera.far=300;camera.updateProjectionMatrix()}CG.fly=null;CG.on=false;CG.pause=false;D=null;if(el){el.querySelector("#cpd").style.display="none";el.querySelector("#cpobj").style.display="none"}tm23()};
+const tm23=toMenu;toMenu=function(){if(window.__c0){state.char=window.__c0.char;diffIdx=window.__c0.diff;diff=DIFFS[diffIdx];pickMode=window.__c0.pm;window.__c0=undefined}if(CG.fly){camera.far=300;camera.updateProjectionMatrix()}CG.fly=null;CG.on=false;CG.pause=false;D=null;if(el){el.querySelector("#cpd").style.display="none";el.querySelector("#cpobj").style.display="none"}tm23()};
 const hud23=updateHud;updateHud=function(dt){
  hud23(dt);
  if(!CG.on)return;
